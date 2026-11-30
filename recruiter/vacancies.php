@@ -11,6 +11,7 @@ $pageTitle   = 'Vacancy Management';
 
 require_once __DIR__ . '/_helpers.php';
 require_once __DIR__ . '/_vacancy_helpers.php';
+require_once __DIR__ . '/_requisition_helpers.php';
 
 $conn = Database::getConnection();
 
@@ -88,6 +89,11 @@ if ($hasOpp && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'Please choose a valid status.';
             } elseif (in_array($status, VM_OPEN_STATUSES, true) && $closeDate && $closeDate < new DateTimeImmutable('today')) {
                 $errors[] = 'A published vacancy cannot have a closing date in the past.';
+            }
+
+            // Approval gate: vacancies are opened to applicants only through an approved requisition.
+            if (rq_gate_enabled($conn) && in_array($status, VM_OPEN_STATUSES, true)) {
+                $errors[] = 'New vacancies cannot be published directly. Raise a requisition and have it approved first.';
             }
 
             // Only columns that exist and have a value are written.
@@ -173,6 +179,12 @@ if ($hasOpp && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 && vm_days_until((string)$row['application_close_date']) < 0
             ) {
                 rc_flash('danger', 'This vacancy\'s closing date has passed, so it cannot be published. Update the closing date in the existing opportunity management first.');
+            } elseif (
+                in_array($new, VM_OPEN_STATUSES, true)
+                && !in_array((string)$row['status'], VM_OPEN_STATUSES, true)
+                && !rq_opportunity_authorised($conn, $id)
+            ) {
+                rc_flash('danger', 'This vacancy has no approved requisition, so it cannot be made active. Raise a requisition and have it approved first.');
             } else {
                 $stmt = $conn->prepare('UPDATE opportunities SET status = ? WHERE id = ?');
                 $stmt->bind_param('si', $new, $id);
