@@ -28,6 +28,22 @@ $experiences          = WorkExperience::forUser($userId);
 $documents            = Document::forUser($userId);
 $consentState         = ConsentController::stateForUser($userId);
 
+// LinkedIn connection is stored separately from the candidate's CV/profile records.
+$linkedinProfile = null;
+$linkedinSchemaReady = true;
+try {
+    $linkedinProfile = Database::fetchOne(
+        'SELECT profile_url, linkedin_sub, display_name, given_name, family_name, email, picture_url, connected_at, consent_at FROM candidate_linkedin_profiles WHERE user_id = ?',
+        'i', [$userId]
+    ) ?? [];
+} catch (Throwable $linkedinEx) {
+    $linkedinSchemaReady = false;
+    error_log('[LinkedIn] Candidate profile lookup: ' . $linkedinEx->getMessage());
+    $linkedinProfile = [];
+}
+$linkedinOAuthEnabled = trim((string) env('LINKEDIN_CLIENT_ID', '')) !== ''
+    && trim((string) env('LINKEDIN_CLIENT_SECRET', '')) !== '';
+
 $fullName   = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''));
 $title      = $profile['professional_title'] ?? $user['professional_title'] ?? 'Candidate';
 $province   = $user['province'] ?? null;
@@ -85,6 +101,7 @@ $careerInterests = array_filter(array_map('trim', explode(',', (string)($profile
           <li><a href="#profile-experience" class="sidebar__link"><i class="fas fa-history"></i> Work Experience</a></li>
           <li><a href="#profile-documents" class="sidebar__link"><i class="fas fa-file-alt"></i> Documents</a></li>
           <li><a href="#profile-availability" class="sidebar__link"><i class="fas fa-clock"></i> Availability</a></li>
+          <li><a href="#profile-linkedin" class="sidebar__link"><i class="fab fa-linkedin"></i> LinkedIn Profile</a></li>
           <li><a href="#profile-consent" class="sidebar__link"><i class="fas fa-shield-alt"></i> Privacy & Consent</a></li>
         </ul>
 
@@ -878,6 +895,88 @@ $careerInterests = array_filter(array_map('trim', explode(',', (string)($profile
                     </form>
                   </div>
                 </div>
+              </div>
+            </section>
+
+            <!-- LINKEDIN PROFILE INTEGRATION -->
+            <section class="profile-card linkedin-card" id="profile-linkedin">
+              <div class="profile-card__header">
+                <div class="profile-card__header-icon linkedin-card__icon"><i class="fab fa-linkedin-in"></i></div>
+                <div>
+                  <h2>LinkedIn Professional Profile</h2>
+                  <p>Connect your professional profile or add its public URL to your InvesthoodIT account.</p>
+                </div>
+              </div>
+              <div class="profile-card__body">
+                <?php if (!$linkedinSchemaReady): ?>
+                  <div class="linkedin-notice linkedin-notice--warning"><i class="fas fa-exclamation-triangle"></i><span>LinkedIn storage has not been installed yet. Import <code>database/linkedin_integration.sql</code> before using this feature.</span></div>
+                <?php else: ?>
+                  <?php if (!empty($linkedinProfile['linkedin_sub'])): ?>
+                    <div class="linkedin-connected">
+                      <?php if (!empty($linkedinProfile['picture_url'])): ?>
+                        <img class="linkedin-connected__photo" src="<?= e($linkedinProfile['picture_url']) ?>" alt="LinkedIn profile photo" referrerpolicy="no-referrer">
+                      <?php else: ?>
+                        <span class="linkedin-connected__photo linkedin-connected__photo--empty"><i class="fab fa-linkedin-in"></i></span>
+                      <?php endif; ?>
+                      <div class="linkedin-connected__details">
+                        <strong><?= e($linkedinProfile['display_name'] ?: 'LinkedIn account connected') ?></strong>
+                        <?php if (!empty($linkedinProfile['email'])): ?><span><?= e($linkedinProfile['email']) ?></span><?php endif; ?>
+                        <small><i class="fas fa-check-circle"></i> Connected<?= !empty($linkedinProfile['connected_at']) ? ' on ' . e(format_date($linkedinProfile['connected_at'], 'd M Y')) : '' ?></small>
+                      </div>
+                      <span class="linkedin-status"><i class="fas fa-link"></i> Connected</span>
+                    </div>
+                    <p class="linkedin-help">Only profile information returned by LinkedIn for the permissions you approved is displayed. This connection does not verify your identity.</p>
+                  <?php else: ?>
+                    <div class="linkedin-notice"><i class="fas fa-info-circle"></i><span>Your LinkedIn account is not connected. You can still add your profile URL manually.</span></div>
+                  <?php endif; ?>
+
+                  <form class="linkedin-url-form" method="post" action="<?= e(url('candidate/linkedin.php')) ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="save_url">
+                    <div class="form-group">
+                      <label class="form-label" for="linkedin_profile_url">LinkedIn Profile URL</label>
+                      <input class="form-input" type="url" id="linkedin_profile_url" name="profile_url" maxlength="500" placeholder="https://www.linkedin.com/in/your-profile" value="<?= e($linkedinProfile['profile_url'] ?? '') ?>" autocomplete="url">
+                      <small class="linkedin-field-help">Use your public personal profile URL, not a company page or LinkedIn post.</small>
+                    </div>
+                    <div class="linkedin-actions">
+                      <button type="submit" class="btn btn--primary"><i class="fas fa-save"></i> Save LinkedIn URL</button>
+                      <?php if (!empty($linkedinProfile['profile_url'])): ?>
+                        <button type="submit" name="action" value="remove_url" class="btn btn--outline" formnovalidate onclick="return confirm('Remove your saved LinkedIn profile URL?')"><i class="fas fa-unlink"></i> Remove URL</button>
+                      <?php endif; ?>
+                      <?php if (!empty($linkedinProfile['profile_url'])): ?>
+                        <a class="btn btn--outline" href="<?= e($linkedinProfile['profile_url']) ?>" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> View Profile</a>
+                      <?php endif; ?>
+                    </div>
+                  </form>
+
+                  <div class="linkedin-oauth-panel">
+                    <div>
+                      <strong><i class="fab fa-linkedin"></i> Connect with LinkedIn</strong>
+                      <p>With your permission, InvesthoodIT can retrieve your LinkedIn member ID, name, profile photo and primary email address where LinkedIn makes them available.</p>
+                    </div>
+                    <?php if ($linkedinOAuthEnabled): ?>
+                      <form method="post" action="<?= e(url('candidate/linkedin.php')) ?>" class="linkedin-oauth-form">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="connect">
+                        <label class="linkedin-consent-check">
+                          <input type="checkbox" name="linkedin_consent" value="1" required>
+                          <span>I authorise InvesthoodIT to access and store the LinkedIn member ID, name, profile photo and (if provided) primary email address. This information will be displayed in my Candidate Portal profile and made available to authorised InvesthoodIT recruitment and programme personnel when reviewing my candidate profile for opportunities. I can disconnect and request deletion at any time.</span>
+                        </label>
+                        <button type="submit" class="btn btn--linkedin"><i class="fab fa-linkedin"></i> Continue with LinkedIn</button>
+                      </form>
+                    <?php else: ?>
+                      <div class="linkedin-notice linkedin-notice--warning"><i class="fas fa-cog"></i><span>OAuth is not configured yet. Add <code>LINKEDIN_CLIENT_ID</code> and <code>LINKEDIN_CLIENT_SECRET</code> to the server environment after registering the app in LinkedIn Developer Portal.</span></div>
+                    <?php endif; ?>
+                    <?php if (!empty($linkedinProfile['linkedin_sub'])): ?>
+                      <form method="post" action="<?= e(url('candidate/linkedin.php')) ?>" onsubmit="return confirm('Disconnect LinkedIn and delete the imported LinkedIn profile details?')">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="disconnect">
+                        <button type="submit" class="btn btn--outline"><i class="fas fa-unlink"></i> Disconnect LinkedIn</button>
+                      </form>
+                    <?php endif; ?>
+                  </div>
+                  <p class="linkedin-privacy-note"><i class="fas fa-lock"></i> InvesthoodIT does not store your LinkedIn password or OAuth access token. Imported data is limited to the information LinkedIn returns under the permissions granted to this application. No automatic background refresh is performed.</p>
+                <?php endif; ?>
               </div>
             </section>
 
