@@ -153,6 +153,75 @@ if (as_has_table($conn, 'assessment_appeals')) {
 $appealOpenTotal = $appealStats['assigned'] + $appealStats['unassigned']
                  + $appealStats['info']     + $appealStats['scheduled'];
 
+/* =========================================================================
+ * NEW: Rubric & scoring snapshot (Rubric & Scoring Criteria module)
+ * ====================================================================== */
+$rubricStats = ['active' => 0, 'draft' => 0, 'scored' => 0, 'competent' => 0, 'nyc' => 0];
+if (as_has_table($conn, 'assessment_rubrics')) {
+    $res = $conn->query("SELECT COALESCE(SUM(status='active'),0) active,
+                                COALESCE(SUM(status='draft'),0)  draft
+                         FROM assessment_rubrics");
+    if ($res && ($row = $res->fetch_assoc())) {
+        $rubricStats['active'] = (int)($row['active'] ?? 0);
+        $rubricStats['draft']  = (int)($row['draft']  ?? 0);
+    }
+}
+if (as_has_table($conn, 'rubric_results') && as_has_table($conn, 'assessment_attempts')) {
+    $st = $conn->prepare("SELECT COUNT(*) scored,
+                                 COALESCE(SUM(rr.outcome='competent'),0)         competent,
+                                 COALESCE(SUM(rr.outcome='not_yet_competent'),0) nyc
+                          FROM rubric_results rr
+                          JOIN assessment_attempts aa ON aa.id = rr.attempt_id
+                          WHERE aa.assessor_id = ?");
+    if ($st) {
+        $st->bind_param('i', $assessorId);
+        $st->execute();
+        $row = $st->get_result()->fetch_assoc() ?: [];
+        $rubricStats['scored']    = (int)($row['scored']    ?? 0);
+        $rubricStats['competent'] = (int)($row['competent'] ?? 0);
+        $rubricStats['nyc']       = (int)($row['nyc']       ?? 0);
+        $st->close();
+    }
+}
+
+/* =========================================================================
+ * NEW: Assessor performance & quality snapshot (Analytics module)
+ * ====================================================================== */
+$analyticsStats = ['assessors'=>0,'open'=>0,'overdue'=>0,'team_pass'=>null,'avg_tat_h'=>null];
+if (as_has_table($conn, 'assessment_attempts')) {
+    // Team totals across the portal
+    $res = $conn->query(
+        "SELECT COUNT(DISTINCT assessor_id) assessors,
+                COALESCE(SUM(status IN ('submitted','in_review')),0) open_pending
+           FROM assessment_attempts"
+    );
+    if ($res && ($row = $res->fetch_assoc())) {
+        $analyticsStats['assessors'] = (int)($row['assessors'] ?? 0);
+        $analyticsStats['open']      = (int)($row['open_pending'] ?? 0);
+    }
+    $res = $conn->query(
+        "SELECT COALESCE(SUM(assessor_result='competent'),0) comp,
+                COALESCE(SUM(assessor_result='not_yet_competent'),0) nyc,
+                AVG(CASE WHEN assessed_at IS NOT NULL AND submitted_at IS NOT NULL
+                         THEN TIMESTAMPDIFF(SECOND, submitted_at, assessed_at) END) avg_s
+           FROM assessment_attempts"
+    );
+    if ($res && ($row = $res->fetch_assoc())) {
+        $c = (int)($row['comp'] ?? 0); $n = (int)($row['nyc'] ?? 0);
+        $analyticsStats['team_pass'] = ($c + $n) > 0 ? ($c / ($c + $n)) * 100 : null;
+        $analyticsStats['avg_tat_h'] = $row['avg_s'] !== null ? (float)$row['avg_s'] / 3600 : null;
+    }
+    $res = $conn->query(
+        "SELECT COUNT(*) c FROM assessment_attempts
+          WHERE status IN ('submitted','in_review')
+            AND submitted_at IS NOT NULL
+            AND TIMESTAMPDIFF(HOUR, submitted_at, NOW()) > 72"
+    );
+    if ($res && ($row = $res->fetch_assoc())) {
+        $analyticsStats['overdue'] = (int)($row['c'] ?? 0);
+    }
+}
+
 $first=trim((string)($user['first_name']??'Assessor'));
 $defs=[
  'assigned'=>['label'=>'Assigned assessment attempts','icon'=>'fas fa-list-check','empty'=>'No assigned attempts'],
@@ -308,6 +377,76 @@ body.dark-mode .as-dashboard-modal__dialog,html[data-theme="dark"] .as-dashboard
         <?=number_format($appealStats['closed'])?> recently closed
       </a>
     <?php endif; ?>
+  </div>
+</section>
+
+<!-- ===================================================================
+     Rubric & scoring criteria card (Rubric module)
+     =================================================================== -->
+<section class="as-card" style="margin-top:18px">
+  <div class="as-card__header">
+    <div>
+      <h3>Rubric &amp; scoring criteria</h3>
+      <p>Standardised rubrics and how they affect the attempts assigned to you.</p>
+    </div>
+    <a class="as-link" href="<?=url('assessor/rubrics.php')?>">Open library <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="appeal-dash">
+    <a href="<?=url('assessor/rubrics.php?status=active')?>">
+      <strong><?=number_format($rubricStats['active'])?></strong>
+      <span><i class="fas fa-circle-check"></i> Active rubrics</span>
+    </a>
+    <a href="<?=url('assessor/rubrics.php?status=draft')?>">
+      <strong><?=number_format($rubricStats['draft'])?></strong>
+      <span><i class="fas fa-pen-ruler"></i> Draft rubrics</span>
+    </a>
+    <a href="<?=url('assessor/rubric_score.php')?>">
+      <strong><?=number_format($rubricStats['scored'])?></strong>
+      <span><i class="fas fa-star-half-stroke"></i> Attempts scored</span>
+    </a>
+    <a href="<?=url('assessor/rubrics.php')?>">
+      <strong><?=number_format($rubricStats['competent'])?> / <?=number_format($rubricStats['nyc'])?></strong>
+      <span><i class="fas fa-scale-balanced"></i> Competent / NYC</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===================================================================
+     Team performance & quality analytics card (Analytics module)
+     =================================================================== -->
+<section class="as-card" style="margin-top:18px">
+  <div class="as-card__header">
+    <div>
+      <h3>Team performance &amp; quality</h3>
+      <p>Workload, turnaround and scoring pattern signals across the assessor team.</p>
+    </div>
+    <a class="as-link" href="<?=url('assessor/analytics.php')?>">Open analytics <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="appeal-dash">
+    <a href="<?=url('assessor/analytics.php')?>">
+      <strong><?=number_format($analyticsStats['assessors'])?></strong>
+      <span><i class="fas fa-users"></i> Active assessors</span>
+    </a>
+    <a href="<?=url('assessor/analytics.php')?>">
+      <strong><?=number_format($analyticsStats['open'])?></strong>
+      <span><i class="fas fa-hourglass-half"></i> Team open pending</span>
+    </a>
+    <a href="<?=url('assessor/analytics.php')?>">
+      <strong><?=number_format($analyticsStats['overdue'])?></strong>
+      <span><i class="fas fa-triangle-exclamation"></i> Overdue (&gt; 3d)</span>
+    </a>
+    <a href="<?=url('assessor/analytics.php')?>">
+      <strong><?=$analyticsStats['team_pass'] !== null ? number_format($analyticsStats['team_pass'], 1).'%' : '—'?></strong>
+      <span><i class="fas fa-scale-balanced"></i> Team pass rate</span>
+    </a>
+  </div>
+  <div class="appeal-note">
+    <i class="fas fa-clock"></i>
+    Average team turnaround:
+    <strong><?=$analyticsStats['avg_tat_h'] !== null
+        ? (function($h){ if($h<24) return number_format($h,1).'h'; return number_format($h/24,1).'d'; })($analyticsStats['avg_tat_h'])
+        : '—'?></strong>
+    · every metric is drill-down-able per assessor, programme and cohort.
   </div>
 </section>
 
