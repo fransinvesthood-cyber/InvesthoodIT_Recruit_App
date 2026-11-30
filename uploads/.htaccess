@@ -3,6 +3,11 @@
     Require all denied
 </FilesMatch>
 
+# Verification and password-reset links in the legacy mail log are sensitive.
+<Files "email_log.txt">
+    Require all denied
+</Files>
+
 # Disable directory listing
 Options -Indexes
 

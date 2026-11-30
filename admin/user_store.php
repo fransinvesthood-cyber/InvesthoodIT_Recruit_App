@@ -16,8 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Validate CSRF token
-if (!validate_csrf_token($_POST['csrf_token'] ?? '')) {
-    set_flash('error', 'Invalid security token. Please try again.');
+if (!validate_csrf()) {
+    set_flash('error', 'Security Error', 'Invalid security token. Please try again.');
     safe_redirect('admin/user_create.php');
 }
 
@@ -134,7 +134,7 @@ try {
     // Log the action (optional - if there's an audit log)
     // audit_log('user_created', $new_user_id, "Created user: $username");
 
-    set_flash('success', "User '$username' has been created successfully.");
+    set_flash('success', 'User Created', "User '$username' has been created successfully.");
     safe_redirect('admin/dashboard.php#admin-users');
 
 } catch (Exception $ex) {

@@ -108,6 +108,7 @@ class SettingsController
         // If the email changed, mark it unverified so the user can re-verify.
         if ($emailChanged) {
             User::update($userId, ['email_verified_at' => null, 'status' => STATUS_PENDING]);
+            EmailVerification::invalidateForUser($userId);
             AuditLog::log($userId, 'email_changed', 'user', $userId, 'Email address changed; verification reset.');
         }
 
@@ -128,24 +129,9 @@ class SettingsController
      */
     public static function resendVerification(int $userId, array &$errors): bool
     {
-        $user = User::find($userId);
-        if (!$user) {
-            $errors['general'] = 'User not found.';
-            return false;
-        }
-
-        if (!empty($user['email_verified_at'])) {
-            $errors['general'] = 'Your email is already verified.';
-            return false;
-        }
-
-        EmailVerification::invalidateForUser($userId);
-        $token = Token::generate();
-        EmailVerification::create($userId, Token::hash($token));
-        $sent = Mailer::sendVerificationEmail($user['email'], $user['first_name'], $token);
-
-        if (!$sent) {
-            $errors['general'] = 'We could not send the verification email right now. Please try again later.';
+        $result = AuthController::resendVerificationForUser($userId);
+        if (!$result['success']) {
+            $errors['general'] = $result['message'];
             return false;
         }
 

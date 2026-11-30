@@ -49,9 +49,12 @@ if ($result['success']) {
 }
 
 // Login failed
-foreach ($result['errors'] as $error) {
-    // Render error as flash (the 'unverified' message contains a link)
-    set_flash('error', 'Sign In Failed', $error);
+foreach ($result['errors'] as $type => $error) {
+    if ($type === 'unverified') {
+        set_flash('warning', 'Email Verification Required', $error);
+    } else {
+        set_flash('error', 'Sign In Failed', $error);
+    }
 }
 
 $_SESSION['_form_old'] = $_POST;
