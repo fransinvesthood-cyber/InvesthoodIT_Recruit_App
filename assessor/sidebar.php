@@ -41,6 +41,13 @@ if ($name === '') $name = 'Assessor';
                     <i class="fas fa-chart-simple"></i> Workload Monitor
                 </a>
             </li>
+                        <!-- Assessor performance & quality analytics -->
+            <li>
+                <a class="sidebar__link <?= in_array($currentPage,['analytics','analytics_assessor'],true)?'active':'' ?>"
+                   href="<?= url('assessor/analytics.php') ?>">
+                    <i class="fas fa-chart-line"></i> Team Performance
+                </a>
+            </li>
         </ul>
 
         <div class="sidebar__section-label">Assessments</div>
@@ -53,6 +60,19 @@ if ($name === '') $name = 'Assessor';
             <li>
                 <a class="sidebar__link <?= in_array($currentPage,['scoring'],true)?'active':'' ?>" href="<?= url('assessor/scoring_queue.php') ?>">
                     <i class="fas fa-star-half-stroke"></i> Scoring &amp; Evaluation
+                </a>
+            </li>
+                        <!-- Rubric & Scoring Criteria Management -->
+            <li>
+                <a class="sidebar__link <?= in_array($currentPage,['rubrics','rubric_edit'],true)?'active':'' ?>"
+                   href="<?= url('assessor/rubrics.php') ?>">
+                    <i class="fas fa-table-list"></i> Rubric Library
+                </a>
+            </li>
+            <li>
+                <a class="sidebar__link <?= in_array($currentPage,['rubric_score'],true)?'active':'' ?>"
+                   href="<?= url('assessor/rubric_score.php') ?>">
+                    <i class="fas fa-star-half-stroke"></i> Rubric Scoring
                 </a>
             </li>
             <li>
