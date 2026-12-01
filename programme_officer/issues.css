@@ -1,0 +1,67 @@
+/* Programme Issue & Incident Management */
+
+/* Report form card (collapsible) */
+.po-issue-form-card { margin-bottom: 18px; }
+.po-issue-form-card > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.po-issue-form-card > summary::-webkit-details-marker { display: none; }
+.po-issue-form-card > summary > i { color: var(--po-muted, #667085); transition: transform .18s ease; }
+.po-issue-form-card[open] > summary > i { transform: rotate(180deg); }
+.po-issue-form-card .po-activity-form { padding: 18px; }
+
+/* Register */
+.po-issue-table { min-width: 900px; }
+.po-issue-table td { vertical-align: top; }
+.po-issue-table td a { color: inherit; text-decoration: none; }
+.po-issue-table td a:hover { color: var(--po-primary, #2563eb); }
+.po-issue-ref { display: block; margin-bottom: 2px; color: var(--po-subtle, #98a2b3); font-size: .68rem; font-weight: 800; letter-spacing: .06em; }
+.po-issue-checks { display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
+.po-issue-checks label { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--po-text, #344054); text-transform: none; letter-spacing: 0; }
+
+/* Severity pills */
+.po-sev { display: inline-flex; align-items: center; padding: .25rem .6rem; border-radius: 999px; font-size: .68rem; font-weight: 800; white-space: nowrap; }
+.po-sev--low { background: #e2e8f0; color: #475569; }
+.po-sev--medium { background: #dbeafe; color: #1d4ed8; }
+.po-sev--high { background: #fef3c7; color: #92400e; }
+.po-sev--critical { background: #fee2e2; color: #b91c1c; }
+
+/* Detail layout */
+.po-issue-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 16px; align-items: start; }
+.po-issue-main, .po-issue-side { display: grid; gap: 16px; min-width: 0; }
+.po-issue-main > .po-card, .po-issue-side > .po-card { margin-bottom: 0; }
+@media (max-width: 1280px) { .po-issue-layout { grid-template-columns: minmax(0, 1fr); } }
+
+.po-issue-text p { margin: 0 0 10px; line-height: 1.6; }
+.po-issue-resolution { margin-top: 14px; padding: 14px; border-radius: 12px; background: #dcfce7; color: #14532d; }
+.po-issue-resolution p { margin: 6px 0 0; line-height: 1.55; }
+.po-issue-change { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.po-issue-change i { font-size: .7rem; color: var(--po-subtle, #98a2b3); }
+
+/* Side forms */
+.po-issue-form { padding: 16px 18px 18px; display: grid; gap: 8px; }
+.po-issue-form label { font-size: .75rem; font-weight: 700; color: var(--po-text, #344054); }
+.po-issue-form label span { color: var(--po-muted, #667085); font-weight: 500; }
+.po-issue-form select,
+.po-issue-form input,
+.po-issue-form textarea {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; font: inherit; font-size: .8125rem;
+    border: 1px solid var(--po-border, #d0d5dd); border-radius: 10px;
+    background: var(--po-soft, #f8fafc); color: var(--po-text, #101828);
+}
+.po-issue-form textarea { resize: vertical; }
+.po-issue-form .po-btn { margin-top: 4px; justify-content: center; }
+
+/* Dark theme resolution banner */
+html[data-theme="dark"] .po-issue-resolution { background: rgba(22, 101, 52, .25); color: #bbf7d0; }
+html[data-theme="dark"] .po-sev--low { background: #1e293b; color: #cbd5e1; }
+html[data-theme="dark"] .po-sev--medium { background: rgba(37, 99, 235, .22); color: #93c5fd; }
+html[data-theme="dark"] .po-sev--high { background: rgba(245, 158, 11, .2); color: #fcd34d; }
+html[data-theme="dark"] .po-sev--critical { background: rgba(239, 68, 68, .2); color: #fca5a5; }
+
+/* Filter checkboxes: override the global input styling */
+.po-filter .po-issue-checks { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px; }
+.po-filter .po-issue-checks label { display: inline-flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.po-filter .po-issue-checks input[type="checkbox"] {
+    width: 16px !important; height: 16px !important; min-width: 16px;
+    padding: 0 !important; margin: 0; flex: 0 0 16px;
+    accent-color: var(--po-primary, #2563eb);
+}

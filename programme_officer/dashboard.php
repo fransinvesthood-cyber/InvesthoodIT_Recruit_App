@@ -1244,88 +1244,96 @@ if ($stmt) {
     $stmt->close();
 }
 
-/* Open deliverables that are overdue or awaiting submission review. */
-$deliverablesTable = $conn->query("SHOW TABLES LIKE 'programme_deliverables'");
-$submissionsTable = $conn->query("SHOW TABLES LIKE 'deliverable_submissions'");
-if ($deliverablesTable && $deliverablesTable->num_rows > 0 && $submissionsTable && $submissionsTable->num_rows > 0) {
-    $sql = "
-        SELECT
-            d.id AS deliverable_id,
-            d.title AS deliverable_title,
-            d.due_date,
-            p.name AS programme_name,
-            c.name AS cohort_name,
-            (SELECT COUNT(DISTINCT cp2.user_id)
-             FROM cohort_participants cp2
-             INNER JOIN cohorts c2 ON c2.id = cp2.cohort_id
-             WHERE c2.programme_id = d.programme_id
-               AND (d.cohort_id IS NULL OR c2.id = d.cohort_id)
-               AND cp2.status <> 'withdrawn') AS expected_count,
-            (SELECT COUNT(DISTINCT s.candidate_id)
-             FROM deliverable_submissions s
-             WHERE s.deliverable_id = d.id AND s.status = 'verified') AS verified_count,
-            (SELECT COUNT(DISTINCT s.candidate_id)
-             FROM deliverable_submissions s
-             WHERE s.deliverable_id = d.id AND s.status = 'submitted') AS awaiting_count
+/* ---------- Issues summary (counts only) ---------- */
+$issueSummary = [
+    'available' => false,
+    'total' => 0, 'open' => 0, 'critical' => 0, 'escalated' => 0,
+    'overdue' => 0, 'unassigned' => 0, 'resolved' => 0,
+];
+if ($scopeMode !== 'none' && po_issue_tables_exist($conn)) {
+    $issueSummary['available'] = true;
+    $stmt = $conn->prepare("
+        SELECT COUNT(*) AS total,
+               COALESCE(SUM(i.status NOT IN ('resolved','closed')), 0) AS open_count,
+               COALESCE(SUM(i.severity = 'critical' AND i.status NOT IN ('resolved','closed')), 0) AS critical_count,
+               COALESCE(SUM(i.status = 'escalated'), 0) AS escalated_count,
+               COALESCE(SUM(i.status NOT IN ('resolved','closed') AND i.due_date IS NOT NULL AND i.due_date < CURDATE()), 0) AS overdue_count,
+               COALESCE(SUM(i.status NOT IN ('resolved','closed') AND i.assigned_to IS NULL), 0) AS unassigned_count,
+               COALESCE(SUM(i.status IN ('resolved','closed')), 0) AS resolved_count
+        FROM programme_issues i
+        INNER JOIN programmes p ON p.id = i.programme_id
+        LEFT JOIN cohorts c ON c.id = i.cohort_id
+        WHERE {$scopeCondition}
+    ");
+    if ($stmt) {
+        $stmt->bind_param('i', $officerId);
+        if ($stmt->execute()) {
+            $r = $stmt->get_result()->fetch_assoc() ?: [];
+            $issueSummary['total'] = (int) ($r['total'] ?? 0);
+            $issueSummary['open'] = (int) ($r['open_count'] ?? 0);
+            $issueSummary['critical'] = (int) ($r['critical_count'] ?? 0);
+            $issueSummary['escalated'] = (int) ($r['escalated_count'] ?? 0);
+            $issueSummary['overdue'] = (int) ($r['overdue_count'] ?? 0);
+            $issueSummary['unassigned'] = (int) ($r['unassigned_count'] ?? 0);
+            $issueSummary['resolved'] = (int) ($r['resolved_count'] ?? 0);
+        }
+        $stmt->close();
+    }
+}
+$issueResolvedRate = po_completion_rate($issueSummary['total'], $issueSummary['resolved']);
+
+/* ---------- Deliverables summary (counts only) ---------- */
+$deliverableSummary = [
+    'available' => false,
+    'total' => 0, 'awaiting' => 0, 'overdue' => 0, 'verified' => 0, 'outstanding' => 0,
+];
+$delTable = $conn->query("SHOW TABLES LIKE 'programme_deliverables'");
+$subTable = $conn->query("SHOW TABLES LIKE 'deliverable_submissions'");
+if ($scopeMode !== 'none' && $delTable && $delTable->num_rows > 0 && $subTable && $subTable->num_rows > 0) {
+    $deliverableSummary['available'] = true;
+    $stmt = $conn->prepare("
+        SELECT d.id, d.status, d.due_date,
+               (SELECT COUNT(DISTINCT cp2.user_id)
+                  FROM cohort_participants cp2
+                  INNER JOIN cohorts c2 ON c2.id = cp2.cohort_id
+                 WHERE c2.programme_id = d.programme_id
+                   AND (d.cohort_id IS NULL OR c2.id = d.cohort_id)
+                   AND cp2.status <> 'withdrawn') AS expected_count,
+               (SELECT COUNT(DISTINCT s.candidate_id) FROM deliverable_submissions s
+                 WHERE s.deliverable_id = d.id AND s.status = 'verified') AS verified_count,
+               (SELECT COUNT(DISTINCT s.candidate_id) FROM deliverable_submissions s
+                 WHERE s.deliverable_id = d.id AND s.status = 'submitted') AS awaiting_count
         FROM programme_deliverables d
         INNER JOIN programmes p ON p.id = d.programme_id
         LEFT JOIN cohorts c ON c.id = d.cohort_id
         WHERE {$scopeCondition}
-          AND d.status = 'open'
-          AND (
-              d.due_date < CURDATE()
-              OR EXISTS (
-                  SELECT 1
-                  FROM deliverable_submissions pending_submission
-                  WHERE pending_submission.deliverable_id = d.id
-                    AND pending_submission.status = 'submitted'
-              )
-          )
-        ORDER BY d.due_date ASC, d.id DESC
-        LIMIT 12
-    ";
-    $stmt = $conn->prepare($sql);
+    ");
     if ($stmt) {
         $stmt->bind_param('i', $officerId);
         if ($stmt->execute()) {
-            $result = $stmt->get_result();
-            while ($row = $result->fetch_assoc()) {
-                $meta = $row['programme_name'] . ' · ' . ($row['cohort_name'] ?? 'All cohorts');
-                $deliverableUrl = url('programme_officer/deliverable_view.php?id=' . (int) $row['deliverable_id']);
-                $expected = (int) $row['expected_count'];
-                $verified = (int) $row['verified_count'];
-                $awaiting = (int) $row['awaiting_count'];
-
-                if ($row['due_date'] < date('Y-m-d') && $verified < $expected) {
-                    po_add_action(
-                        $actionItems,
-                        'deliverable_overdue',
-                        'high',
-                        'Overdue deliverable',
-                        $row['deliverable_title'] . ' is overdue with ' . max(0, $expected - $verified) . ' candidate(s) outstanding.',
-                        $meta . ' · due ' . date('d M Y', strtotime($row['due_date'])),
-                        $deliverableUrl,
-                        'fa-clock'
-                    );
+            $todayDate = date('Y-m-d');
+            foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $d) {
+                $expected = (int) $d['expected_count'];
+                $verified = (int) $d['verified_count'];
+                $complete = $expected > 0 && $verified >= $expected;
+                $deliverableSummary['total']++;
+                if ((int) $d['awaiting_count'] > 0) {
+                    $deliverableSummary['awaiting']++;
                 }
-
-                if ($awaiting > 0) {
-                    po_add_action(
-                        $actionItems,
-                        'deliverable_verification',
-                        'high',
-                        'Deliverable awaiting verification',
-                        $row['deliverable_title'] . ' has ' . $awaiting . ' submission(s) awaiting review.',
-                        $meta,
-                        $deliverableUrl,
-                        'fa-inbox'
-                    );
+                if ($d['status'] === 'open' && $d['due_date'] < $todayDate && $verified < $expected) {
+                    $deliverableSummary['overdue']++;
+                }
+                if ($complete) {
+                    $deliverableSummary['verified']++;
+                } else {
+                    $deliverableSummary['outstanding']++;
                 }
             }
         }
         $stmt->close();
     }
 }
+$deliverableVerifiedRate = po_completion_rate($deliverableSummary['total'], $deliverableSummary['verified']);
 
 $priorityOrder = ['high' => 0, 'medium' => 1, 'low' => 2];
 usort($actionItems, static function (array $a, array $b) use ($priorityOrder): int {
@@ -1804,6 +1812,92 @@ require __DIR__ . '/_layout_start.php';
 
 
 <!-- =========================================================
+     ISSUES & DELIVERABLES SUMMARY
+========================================================= -->
+<div class="po-grid po-grid--2 po-summary-grid">
+
+    <!-- ISSUES -->
+    <section class="po-card po-summary">
+        <div class="po-card__header">
+            <div>
+                <h3>Issues &amp; Incidents</h3>
+                <p>Summary of operational issues across your programmes.</p>
+            </div>
+            <a class="po-link" href="<?= url('programme_officer/issues.php') ?>">View all <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <?php if (!$issueSummary['available']): ?>
+            <div class="po-empty"><div class="po-empty__icon"><i class="fas fa-database"></i></div><strong>Module not installed</strong><span>Import database/programme_issue_management.sql to enable issue tracking.</span></div>
+        <?php else: ?>
+            <div class="po-summary__tiles">
+                <a class="po-summary__tile" href="<?= url('programme_officer/issues.php?status=active') ?>">
+                    <strong><?= number_format($issueSummary['open']) ?></strong><span>Open</span>
+                </a>
+                <a class="po-summary__tile <?= $issueSummary['critical'] > 0 ? 'po-summary__tile--danger' : '' ?>" href="<?= url('programme_officer/issues.php?status=active&severity=critical') ?>">
+                    <strong><?= number_format($issueSummary['critical']) ?></strong><span>Critical</span>
+                </a>
+                <a class="po-summary__tile <?= $issueSummary['escalated'] > 0 ? 'po-summary__tile--danger' : '' ?>" href="<?= url('programme_officer/issues.php?status=escalated') ?>">
+                    <strong><?= number_format($issueSummary['escalated']) ?></strong><span>Escalated</span>
+                </a>
+                <a class="po-summary__tile <?= $issueSummary['overdue'] > 0 ? 'po-summary__tile--warn' : '' ?>" href="<?= url('programme_officer/issues.php?overdue=1') ?>">
+                    <strong><?= number_format($issueSummary['overdue']) ?></strong><span>Overdue</span>
+                </a>
+                <a class="po-summary__tile <?= $issueSummary['unassigned'] > 0 ? 'po-summary__tile--warn' : '' ?>" href="<?= url('programme_officer/issues.php?status=active') ?>">
+                    <strong><?= number_format($issueSummary['unassigned']) ?></strong><span>Unassigned</span>
+                </a>
+                <a class="po-summary__tile po-summary__tile--ok" href="<?= url('programme_officer/issues.php?status=resolved') ?>">
+                    <strong><?= number_format($issueSummary['resolved']) ?></strong><span>Resolved</span>
+                </a>
+            </div>
+            <div class="po-summary__foot">
+                <div class="po-progress">
+                    <div class="po-progress__labels"><span>Resolved or closed</span><strong><?= (int) $issueResolvedRate ?>%</strong></div>
+                    <div class="po-progress__track"><span style="width:<?= (int) $issueResolvedRate ?>%"></span></div>
+                </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <!-- DELIVERABLES -->
+    <section class="po-card po-summary">
+        <div class="po-card__header">
+            <div>
+                <h3>Deliverables</h3>
+                <p>Summary of commitments and verification progress.</p>
+            </div>
+            <a class="po-link" href="<?= url('programme_officer/deliverables.php') ?>">View all <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <?php if (!$deliverableSummary['available']): ?>
+            <div class="po-empty"><div class="po-empty__icon"><i class="fas fa-list-check"></i></div><strong>Module not installed</strong><span>Run database/programme_deliverables.sql to enable deliverables.</span></div>
+        <?php else: ?>
+            <div class="po-summary__tiles">
+                <a class="po-summary__tile" href="<?= url('programme_officer/deliverables.php') ?>">
+                    <strong><?= number_format($deliverableSummary['total']) ?></strong><span>Total</span>
+                </a>
+                <a class="po-summary__tile <?= $deliverableSummary['awaiting'] > 0 ? 'po-summary__tile--warn' : '' ?>" href="<?= url('programme_officer/deliverables.php?status=awaiting') ?>">
+                    <strong><?= number_format($deliverableSummary['awaiting']) ?></strong><span>Awaiting review</span>
+                </a>
+                <a class="po-summary__tile <?= $deliverableSummary['overdue'] > 0 ? 'po-summary__tile--danger' : '' ?>" href="<?= url('programme_officer/deliverables.php?status=overdue') ?>">
+                    <strong><?= number_format($deliverableSummary['overdue']) ?></strong><span>Overdue</span>
+                </a>
+                <a class="po-summary__tile" href="<?= url('programme_officer/deliverables.php') ?>">
+                    <strong><?= number_format($deliverableSummary['outstanding']) ?></strong><span>Outstanding</span>
+                </a>
+                <a class="po-summary__tile po-summary__tile--ok" href="<?= url('programme_officer/deliverables.php?status=verified') ?>">
+                    <strong><?= number_format($deliverableSummary['verified']) ?></strong><span>Fully verified</span>
+                </a>
+            </div>
+            <div class="po-summary__foot">
+                <div class="po-progress">
+                    <div class="po-progress__labels"><span>Fully verified</span><strong><?= (int) $deliverableVerifiedRate ?>%</strong></div>
+                    <div class="po-progress__track"><span style="width:<?= (int) $deliverableVerifiedRate ?>%"></span></div>
+                </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
+</div>
+
+<!-- =========================================================
      PROGRAMME ACTION CENTRE
 ========================================================= -->
 <section class="po-card po-action-centre">
@@ -1820,7 +1914,7 @@ require __DIR__ . '/_layout_start.php';
             <span class="po-action-centre__empty-icon"><i class="fas fa-circle-check"></i></span>
             <div>
                 <strong>You're all caught up</strong>
-                <span>No outstanding programme actions were identified from the available programme, cohort, candidate, application, interview and deliverable data.</span>
+                <span>No outstanding programme actions were identified from the available programme, cohort, candidate, application and interview data.</span>
             </div>
         </div>
     <?php else: ?>
@@ -3851,6 +3945,18 @@ body.po-dashboard-modal-open { overflow: hidden; }
 }
 
 .po-action-centre{margin-bottom:1.5rem}.po-action-centre__header{display:flex;align-items:center;justify-content:space-between;gap:1rem}.po-action-centre__count{display:inline-flex;align-items:center;padding:.35rem .65rem;border-radius:999px;background:var(--po-primary-soft);color:var(--po-primary);font-size:.72rem;font-weight:800}.po-action-centre__list{display:grid}.po-action-item{display:flex;align-items:center;gap:.85rem;padding:1rem 1.1rem;border-top:1px solid var(--po-border-light);text-decoration:none;color:var(--po-text);transition:background .15s ease}.po-action-item:hover{background:var(--po-soft)}.po-action-item__icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:11px;background:var(--po-primary-soft);color:var(--po-primary)}.po-action-item__icon--high{background:#fee2e2;color:#b91c1c}.po-action-item__icon--medium{background:#fef3c7;color:#92400e}.po-action-item__body{min-width:0;flex:1}.po-action-item__body strong{display:block;font-size:.84rem}.po-action-item__body span{display:block;margin-top:3px;color:var(--po-muted);font-size:.76rem;line-height:1.45}.po-action-item__body small{display:block;margin-top:4px;color:var(--po-subtle);font-size:.68rem}.po-action-item__priority{padding:.25rem .5rem;border-radius:999px;font-size:.64rem;font-weight:800}.po-action-item__priority--high{background:#fee2e2;color:#b91c1c}.po-action-item__priority--medium{background:#fef3c7;color:#92400e}.po-action-item__priority--low{background:#e2e8f0;color:#475569}.po-action-item__arrow{color:var(--po-subtle);font-size:.7rem}.po-action-centre__empty{padding:1.5rem;display:flex;align-items:center;gap:1rem;color:var(--po-muted)}.po-action-centre__empty-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#dcfce7;color:#166534;flex:0 0 42px}.po-action-centre__empty strong{display:block;color:var(--po-text);font-size:.84rem}.po-action-centre__empty span{display:block;margin-top:3px;font-size:.76rem}@media(max-width:640px){.po-action-item{align-items:flex-start}.po-action-item__priority{display:none}.po-action-centre__header{align-items:flex-start}}
+.po-summary-grid{margin-bottom:1.5rem}
+.po-summary__tiles{padding:16px 18px 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.po-summary__tile{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--po-border);border-radius:12px;background:var(--po-soft);color:var(--po-text);text-decoration:none;transition:transform .15s ease,border-color .15s ease}
+.po-summary__tile:hover{transform:translateY(-2px);border-color:var(--po-primary)}
+.po-summary__tile strong{font-size:1.45rem;line-height:1.1}
+.po-summary__tile span{color:var(--po-muted);font-size:.72rem;font-weight:600}
+.po-summary__tile--danger{border-color:rgba(239,68,68,.5)}
+.po-summary__tile--danger strong{color:#ef4444}
+.po-summary__tile--warn{border-color:rgba(245,158,11,.5)}
+.po-summary__tile--warn strong{color:#f59e0b}
+.po-summary__tile--ok strong{color:#22c55e}
+.po-summary__foot{padding:10px 18px 18px}
 </style>
 
 

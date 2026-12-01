@@ -34,6 +34,8 @@ if ($name === '') {
             <li><a class="sidebar__link <?= in_array($currentPage, ['cohorts', 'cohort_view'], true) ? 'active' : '' ?>" href="<?= url('programme_officer/cohorts.php') ?>"><i class="fas fa-layer-group"></i> Cohorts</a></li>
             <li><a class="sidebar__link <?= in_array($currentPage, ['activity_schedule'], true) ? 'active' : '' ?>" href="<?= url('programme_officer/activity_schedule.php') ?>"><i class="fas fa-calendar-check"></i> Activity Schedule</a></li>
             <li><a class="sidebar__link <?= in_array($currentPage, ['deliverables'], true) ? 'active' : '' ?>" href="<?= url('programme_officer/deliverables.php') ?>"><i class="fas fa-list-check"></i> Deliverables &amp; Milestones</a></li>
+            <li><a class="sidebar__link <?= in_array($currentPage, ['issues'], true) ? 'active' : '' ?>" href="<?= url('programme_officer/issues.php') ?>"><i class="fas fa-triangle-exclamation"></i> Issues &amp; Incidents</a></li>
+            <li><a class="sidebar__link <?= in_array($currentPage, ['attendance'], true) ? 'active' : '' ?>" href="<?= url('programme_officer/attendance.php') ?>"><i class="fas fa-user-check"></i> Attendance</a></li>
             <li><a class="sidebar__link <?= in_array($currentPage, ['candidates', 'candidate_view', 'update_candidate_status'], true) ? 'active' : '' ?>" href="<?= url('programme_officer/candidates.php') ?>"><i class="fas fa-users"></i> Candidates</a></li>
         </ul>
         <div class="sidebar__section-label">Insights</div>
