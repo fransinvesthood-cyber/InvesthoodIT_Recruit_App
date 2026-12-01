@@ -2073,3 +2073,45 @@ body.dark-mode .tag--purple {
     height: 64px;
   }
 }
+
+
+/* LinkedIn profile integration */
+.linkedin-card__icon { background: #0a66c2 !important; color: #fff !important; }
+.linkedin-notice { display:flex; align-items:flex-start; gap:.65rem; padding:.85rem 1rem; margin-bottom:1rem; border:1px solid #cbdcf1; border-radius:12px; background:#f2f7fd; color:#28415e; }
+.linkedin-notice i { margin-top:.15rem; }
+.linkedin-notice--warning { border-color:#ead7a5; background:#fff9e8; color:#745516; }
+.linkedin-connected { display:flex; align-items:center; gap:1rem; padding:1rem; margin-bottom:.8rem; border:1px solid #b9dfc8; border-radius:14px; background:#f3fbf6; }
+.linkedin-connected__photo { width:58px; height:58px; object-fit:cover; border-radius:50%; }
+.linkedin-connected__photo--empty { display:grid; place-items:center; background:#0a66c2; color:#fff; font-size:1.5rem; }
+.linkedin-connected__details { display:flex; flex:1; flex-direction:column; gap:.2rem; min-width:0; }
+.linkedin-connected__details strong { color:#15314e; }
+.linkedin-connected__details span,.linkedin-connected__details small { color:#53677d; overflow-wrap:anywhere; }
+.linkedin-connected__details small { color:#16834a; }
+.linkedin-status { color:#16834a; font-weight:700; white-space:nowrap; }
+.linkedin-help,.linkedin-field-help,.linkedin-privacy-note { display:block; color:#66758a; font-size:.88rem; line-height:1.55; }
+.linkedin-url-form { margin-top:1rem; }
+.linkedin-url-form .form-group { max-width:680px; }
+.linkedin-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+.linkedin-oauth-panel { display:grid; gap:.85rem; margin-top:1.4rem; padding:1.1rem; border:1px solid #dce4ef; border-radius:14px; background:#f8fafc; }
+.linkedin-oauth-panel > div:first-child strong { color:#0a66c2; font-size:1.02rem; }
+.linkedin-oauth-panel p { margin:.35rem 0 0; color:#64748b; line-height:1.55; }
+.linkedin-oauth-form { display:grid; gap:.85rem; }
+.linkedin-consent-check { display:flex; align-items:flex-start; gap:.65rem; color:#42536a; line-height:1.5; font-size:.9rem; }
+.linkedin-consent-check input { margin-top:.25rem; flex:0 0 auto; }
+.btn--linkedin { background:#0a66c2 !important; color:#fff !important; border-color:#0a66c2 !important; }
+.btn--linkedin:hover { background:#004182 !important; }
+.linkedin-privacy-note { margin-top:1rem; }
+.linkedin-privacy-note i { color:#16834a; margin-right:.35rem; }
+html[data-theme="dark"] .linkedin-notice { background:#1d2c43; color:#dce8f7; border-color:#344b68; }
+html[data-theme="dark"] .linkedin-notice--warning { background:#392f1b; color:#f3dfaa; border-color:#69552a; }
+html[data-theme="dark"] .linkedin-connected { background:#142e28; border-color:#285c49; }
+html[data-theme="dark"] .linkedin-connected__details strong,
+html[data-theme="dark"] .linkedin-connected__details span,
+html[data-theme="dark"] .linkedin-connected__details small,
+html[data-theme="dark"] .linkedin-help,
+html[data-theme="dark"] .linkedin-field-help,
+html[data-theme="dark"] .linkedin-privacy-note,
+html[data-theme="dark"] .linkedin-oauth-panel p,
+html[data-theme="dark"] .linkedin-consent-check { color:#c1d0e2; }
+html[data-theme="dark"] .linkedin-oauth-panel { background:var(--candidate-surface-alt); border-color:var(--candidate-border); }
+@media (max-width:640px) { .linkedin-connected { flex-wrap:wrap; } .linkedin-status { width:100%; } .linkedin-actions > * { width:100%; justify-content:center; } }
