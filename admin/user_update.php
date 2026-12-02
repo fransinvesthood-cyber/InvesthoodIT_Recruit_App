@@ -17,21 +17,21 @@ require_role('admin');
 enforce_csrf();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    safe_redirect('users.php');
+    safe_redirect('admin/users.php');
 }
 
 // ---- Validate user ID ----
 $userId = (int) ($_POST['id'] ?? 0);
 if ($userId <= 0) {
     set_flash('error', 'Invalid User', 'No user was specified.');
-    safe_redirect('users.php');
+    safe_redirect('admin/users.php');
 }
 
 // ---- Fetch target user ----
 $targetUser = User::findWithRole($userId);
 if (!$targetUser) {
     set_flash('error', 'User Not Found', 'The specified user does not exist.');
-    safe_redirect('users.php');
+    safe_redirect('admin/users.php');
 }
 
 // ---- Sanitise input ----
@@ -58,7 +58,7 @@ if ($clean['role_id'] <= 0) {
     $_SESSION['user_form_errors'] = ['role_id' => 'Please select a valid role.'];
     $_SESSION['user_form_old'] = $_POST;
     set_flash('error', 'Validation Error', 'Please correct the errors below.');
-    safe_redirect('user_edit.php?id=' . $userId);
+    safe_redirect('admin/user_edit.php?id=' . $userId);
 }
 
 // Verify role exists
@@ -67,7 +67,7 @@ if (!$role) {
     $_SESSION['user_form_errors'] = ['role_id' => 'The selected role does not exist.'];
     $_SESSION['user_form_old'] = $_POST;
     set_flash('error', 'Invalid Role', 'The selected role does not exist.');
-    safe_redirect('user_edit.php?id=' . $userId);
+    safe_redirect('admin/user_edit.php?id=' . $userId);
 }
 
 // Validate status
@@ -81,14 +81,14 @@ if (!$validator->passes()) {
     $_SESSION['user_form_errors'] = $validator->errors();
     $_SESSION['user_form_old'] = $_POST;
     set_flash('error', 'Validation Error', 'Please correct the errors below.');
-    safe_redirect('user_edit.php?id=' . $userId);
+    safe_redirect('admin/user_edit.php?id=' . $userId);
 }
 
 // ---- Prevent self-deactivation ----
 $currentUserId = current_user_id();
 if ($userId === $currentUserId && in_array($clean['status'], [STATUS_SUSPENDED, STATUS_DISABLED], true)) {
     set_flash('error', 'Action Denied', 'You cannot deactivate your own account.');
-    safe_redirect('user_edit.php?id=' . $userId);
+    safe_redirect('admin/user_edit.php?id=' . $userId);
 }
 
 // ---- Update the user ----
@@ -115,7 +115,7 @@ try {
             'User Updated',
             e($clean['first_name'] . ' ' . $clean['last_name']) . ' has been successfully updated.'
         );
-        safe_redirect('users.php');
+        safe_redirect('admin/users.php');
     } else {
         throw new RuntimeException('Failed to update user record.');
     }
@@ -124,5 +124,5 @@ try {
     $_SESSION['user_form_errors'] = ['general' => 'An error occurred while updating the user. Please try again.'];
     $_SESSION['user_form_old'] = $_POST;
     set_flash('error', 'Update Failed', 'An unexpected error occurred. Please try again.');
-    safe_redirect('user_edit.php?id=' . $userId);
+    safe_redirect('admin/user_edit.php?id=' . $userId);
 }

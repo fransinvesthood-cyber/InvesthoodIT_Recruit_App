@@ -12,6 +12,8 @@ require_guest();
 
 $old = $_SESSION['_form_old'] ?? [];
 unset($_SESSION['_form_old']);
+$registeredEmail = $_SESSION['_verification_email'] ?? '';
+unset($_SESSION['_verification_email']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -55,7 +57,7 @@ unset($_SESSION['_form_old']);
               required
               autocomplete="email"
               inputmode="email"
-              value="<?= e($old['email'] ?? '') ?>"
+              value="<?= e($old['email'] ?? $registeredEmail) ?>"
             />
             <div class="form-error" id="resendEmailError"></div>
           </div>

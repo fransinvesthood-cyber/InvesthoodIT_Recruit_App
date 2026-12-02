@@ -48,6 +48,51 @@ class EmailVerification
     }
 
     /**
+     * Find a token record regardless of its current validity.
+     * Used only to present a safe expired/previously-used outcome.
+     */
+    public static function findByHash(string $hashedToken): ?array
+    {
+        return Database::fetchOne(
+            "SELECT id, user_id, expires_at, used_at,
+                    (expires_at <= NOW()) AS is_expired
+             FROM email_verifications
+             WHERE token_hash = ?
+             LIMIT 1",
+            's',
+            [$hashedToken]
+        );
+    }
+
+    /**
+     * Atomically consume an unexpired token.
+     * Call inside a database transaction so subsequent account changes
+     * either commit together or leave the token reusable.
+     */
+    public static function claimValid(string $hashedToken): ?array
+    {
+        $claimed = Database::execute(
+            "UPDATE email_verifications
+             SET used_at = NOW()
+             WHERE token_hash = ?
+               AND used_at IS NULL
+               AND expires_at > NOW()",
+            's',
+            [$hashedToken]
+        );
+
+        if ($claimed !== 1) {
+            return null;
+        }
+
+        return Database::fetchOne(
+            "SELECT id, user_id FROM email_verifications WHERE token_hash = ? LIMIT 1",
+            's',
+            [$hashedToken]
+        );
+    }
+
+    /**
      * Mark a verification token as used.
      *
      * @param int $id

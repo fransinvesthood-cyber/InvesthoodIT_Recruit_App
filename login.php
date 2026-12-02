@@ -127,6 +127,10 @@ unset($_SESSION['_form_old']);
             <button type="submit" class="btn btn--primary btn--full">
               <span class="btn__text">Sign In</span>
             </button>
+            <p class="auth-footer__text" style="text-align:center;margin-top:1rem;">
+              Haven't received a verification link?
+              <a href="<?= url('resend-verification.php') ?>" class="auth-footer__link">Resend verification email</a>
+            </p>
 
             <!-- Register Link -->
             <div class="auth-footer">
