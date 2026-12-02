@@ -334,3 +334,6 @@ if (!function_exists('po_notifications')) {
         return ['items' => $items, 'unread' => $unread, 'available' => $available];
     }
 }
+
+require_once __DIR__ . '/_issue_helpers.php';
+require_once __DIR__ . '/_attendance_helpers.php';

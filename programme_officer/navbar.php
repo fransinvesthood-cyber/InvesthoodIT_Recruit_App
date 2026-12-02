@@ -178,6 +178,10 @@ $titles = [
 
     'announcements'
         => 'Announcement Centre',
+    'issues'
+        => 'Issues & Incidents',
+    'attendance' 
+        => 'Attendance & Participation',
 
 ];
 
