@@ -1335,6 +1335,68 @@ if ($scopeMode !== 'none' && $delTable && $delTable->num_rows > 0 && $subTable &
 }
 $deliverableVerifiedRate = po_completion_rate($deliverableSummary['total'], $deliverableSummary['verified']);
 
+/* ---------- Candidate progression summary ---------- */
+$progressionSummary = [
+    'available' => false,
+    'tracked' => 0, 'delayed' => 0, 'at_risk' => 0, 'on_track' => 0,
+    'completed' => 0, 'no_milestones' => 0,
+];
+if ($scopeMode !== 'none' && po_prog_tables_exist($conn)) {
+    $progressionSummary['available'] = true;
+    $progressionData = po_prog_build($conn, $officerId, $scopeCondition);
+    foreach ($progressionData['candidates'] as $candidate) {
+        $progressionSummary['tracked']++;
+        if (isset($progressionSummary[$candidate['status']])) {
+            $progressionSummary[$candidate['status']]++;
+        }
+    }
+}
+
+/* ---------- Programme risk summary ---------- */
+$riskSummary = [
+    'available' => false,
+    'active' => 0, 'critical' => 0, 'overdue_reviews' => 0, 'open_actions' => 0,
+];
+if ($scopeMode !== 'none' && po_risk_tables_exist($conn)) {
+    $riskSummary['available'] = true;
+    $stmt = $conn->prepare("
+        SELECT COALESCE(SUM(r.status IN ('identified','open','mitigating','monitoring')), 0) AS active_count,
+               COALESCE(SUM(r.status IN ('identified','open','mitigating','monitoring')
+                   AND r.likelihood * r.impact >= 17), 0) AS critical_count,
+               COALESCE(SUM(r.status IN ('identified','open','mitigating','monitoring')
+                   AND r.review_date IS NOT NULL AND r.review_date < CURDATE()), 0) AS overdue_count
+        FROM programme_risks r
+        INNER JOIN programmes p ON p.id = r.programme_id
+        LEFT JOIN cohorts c ON c.id = r.cohort_id
+        WHERE {$scopeCondition}
+    ");
+    if ($stmt) {
+        $stmt->bind_param('i', $officerId);
+        if ($stmt->execute()) {
+            $result = $stmt->get_result()->fetch_assoc() ?: [];
+            $riskSummary['active'] = (int) ($result['active_count'] ?? 0);
+            $riskSummary['critical'] = (int) ($result['critical_count'] ?? 0);
+            $riskSummary['overdue_reviews'] = (int) ($result['overdue_count'] ?? 0);
+        }
+        $stmt->close();
+    }
+    $stmt = $conn->prepare("
+        SELECT COUNT(*) AS total
+        FROM programme_risk_actions a
+        INNER JOIN programme_risks r ON r.id = a.risk_id
+        INNER JOIN programmes p ON p.id = r.programme_id
+        LEFT JOIN cohorts c ON c.id = r.cohort_id
+        WHERE {$scopeCondition} AND a.status NOT IN ('completed','cancelled')
+    ");
+    if ($stmt) {
+        $stmt->bind_param('i', $officerId);
+        if ($stmt->execute()) {
+            $riskSummary['open_actions'] = (int) ($stmt->get_result()->fetch_assoc()['total'] ?? 0);
+        }
+        $stmt->close();
+    }
+}
+
 $priorityOrder = ['high' => 0, 'medium' => 1, 'low' => 2];
 usort($actionItems, static function (array $a, array $b) use ($priorityOrder): int {
     return ($priorityOrder[$a['priority']] ?? 9) <=> ($priorityOrder[$b['priority']] ?? 9);
@@ -1891,6 +1953,67 @@ require __DIR__ . '/_layout_start.php';
                     <div class="po-progress__labels"><span>Fully verified</span><strong><?= (int) $deliverableVerifiedRate ?>%</strong></div>
                     <div class="po-progress__track"><span style="width:<?= (int) $deliverableVerifiedRate ?>%"></span></div>
                 </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <!-- CANDIDATE PROGRESSION -->
+    <section class="po-card po-summary">
+        <div class="po-card__header">
+            <div>
+                <h3>Candidate Progression</h3>
+                <p>Milestone completion and candidates who may need support.</p>
+            </div>
+            <a class="po-link" href="<?= url('programme_officer/progression.php') ?>">View all <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <?php if (!$progressionSummary['available']): ?>
+            <div class="po-empty"><div class="po-empty__icon"><i class="fas fa-route"></i></div><strong>Module not installed</strong><span>Install programme milestones and import database/candidate_progression.sql to track progression.</span></div>
+        <?php else: ?>
+            <div class="po-summary__tiles">
+                <a class="po-summary__tile" href="<?= url('programme_officer/progression.php') ?>">
+                    <strong><?= number_format($progressionSummary['tracked']) ?></strong><span>Tracked</span>
+                </a>
+                <a class="po-summary__tile po-summary__tile--ok" href="<?= url('programme_officer/progression.php?status=on_track') ?>">
+                    <strong><?= number_format($progressionSummary['on_track']) ?></strong><span>On track</span>
+                </a>
+                <a class="po-summary__tile <?= $progressionSummary['delayed'] > 0 ? 'po-summary__tile--danger' : '' ?>" href="<?= url('programme_officer/progression.php?status=delayed') ?>">
+                    <strong><?= number_format($progressionSummary['delayed']) ?></strong><span>Delayed</span>
+                </a>
+                <a class="po-summary__tile <?= $progressionSummary['at_risk'] > 0 ? 'po-summary__tile--warn' : '' ?>" href="<?= url('programme_officer/progression.php?status=at_risk') ?>">
+                    <strong><?= number_format($progressionSummary['at_risk']) ?></strong><span>At risk</span>
+                </a>
+                <a class="po-summary__tile po-summary__tile--ok" href="<?= url('programme_officer/progression.php?status=completed') ?>">
+                    <strong><?= number_format($progressionSummary['completed']) ?></strong><span>Completed</span>
+                </a>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <!-- PROGRAMME RISKS -->
+    <section class="po-card po-summary">
+        <div class="po-card__header">
+            <div>
+                <h3>Programme Risks</h3>
+                <p>Active risk exposure and corrective-action follow-up.</p>
+            </div>
+            <a class="po-link" href="<?= url('programme_officer/risks.php') ?>">View all <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <?php if (!$riskSummary['available']): ?>
+            <div class="po-empty"><div class="po-empty__icon"><i class="fas fa-shield-halved"></i></div><strong>Module not installed</strong><span>Import database/programme_officer_risk_management.sql to enable risk management.</span></div>
+        <?php else: ?>
+            <div class="po-summary__tiles">
+                <a class="po-summary__tile" href="<?= url('programme_officer/risks.php?status=identified') ?>">
+                    <strong><?= number_format($riskSummary['active']) ?></strong><span>Active risks</span>
+                </a>
+                <a class="po-summary__tile <?= $riskSummary['critical'] > 0 ? 'po-summary__tile--danger' : '' ?>" href="<?= url('programme_officer/risks.php?rating=critical') ?>">
+                    <strong><?= number_format($riskSummary['critical']) ?></strong><span>Critical</span>
+                </a>
+                <a class="po-summary__tile <?= $riskSummary['overdue_reviews'] > 0 ? 'po-summary__tile--warn' : '' ?>" href="<?= url('programme_officer/risks.php?overdue=1') ?>">
+                    <strong><?= number_format($riskSummary['overdue_reviews']) ?></strong><span>Reviews overdue</span>
+                </a>
+                <a class="po-summary__tile" href="<?= url('programme_officer/risks.php') ?>">
+                    <strong><?= number_format($riskSummary['open_actions']) ?></strong><span>Open actions</span>
+                </a>
             </div>
         <?php endif; ?>
     </section>
