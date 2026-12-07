@@ -1,3 +1,3 @@
 
 <?php
-echo password_hash('Investhood@2025', PASSWORD_DEFAULT);
+echo password_hash('SuperAdmin@000', PASSWORD_DEFAULT);
