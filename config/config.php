@@ -17,7 +17,7 @@ require_once __DIR__ . '/env.php';
 // -------------------------------------------------
 define('APP_NAME', 'Investhood IT');
 define('APP_ENV', env('APP_ENV', 'production'));                  // Set APP_ENV=development explicitly for local development
-define('APP_URL', rtrim((string) env('APP_URL', 'https://investhoodit.com/recruitment-project'), '/')); // Base URL (no trailing slash)
+define('APP_URL', rtrim((string) env('APP_URL', 'http://localhost/InvesthoodIT_Recruit_App'), '/')); // Base URL (no trailing slash)
 define('APP_TIMEZONE', env('APP_TIMEZONE', 'Africa/Johannesburg'));
 
 // -------------------------------------------------

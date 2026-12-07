@@ -182,6 +182,14 @@ $titles = [
         => 'Issues & Incidents',
     'attendance' 
         => 'Attendance & Participation',
+    'progression'
+        => 'Candidate Progression',
+    'progression_milestone_create'
+        => 'Create Programme Milestone',
+    'risks'
+        => 'Programme Risks',
+    'risk_view'
+        => 'Risk Details',
 
 ];
 
