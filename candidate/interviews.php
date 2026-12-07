@@ -53,6 +53,7 @@ $flashes = render_flashes();
   <link rel="stylesheet" href="<?= url('css/styles.css') ?>">
   <link rel="stylesheet" href="<?= url('css/settings.css') ?>">
   <link rel="stylesheet" href="<?= url('css/applications.css') ?>">
+  <link rel="stylesheet" href="<?= url('css/candidate_interview_preparation.css') ?>?v=20261204">
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
   <script>window.APP_URL = <?= json_encode(APP_URL) ?>;</script>
   <link rel="stylesheet" href="<?= url('candidate/theme.css') ?>?v=20261112-profilemenu1">
@@ -150,7 +151,10 @@ $flashes = render_flashes();
           <?php else: ?>
             <div class="interview-grid">
               <?php foreach ($upcoming as $iv): ?>
-                <?= candidate_interview_card($iv, true) ?>
+                <div class="interview-prep-card-wrap">
+                  <?= candidate_interview_card($iv, true) ?>
+                  <a class="prep-workspace-link" href="<?= e(url('candidate/interview_preparation.php?id=' . (int) $iv['id'])) ?>"><i class="fas fa-clipboard-check"></i> Prepare for interview</a>
+                </div>
                 <?= candidate_interview_modal($iv) ?>
               <?php endforeach; ?>
             </div>
@@ -168,7 +172,10 @@ $flashes = render_flashes();
           <?php else: ?>
             <div class="interview-grid">
               <?php foreach ($previous as $iv): ?>
-                <?= candidate_interview_card($iv, false) ?>
+                <div class="interview-prep-card-wrap">
+                  <?= candidate_interview_card($iv, false) ?>
+                  <a class="prep-workspace-link" href="<?= e(url('candidate/interview_preparation.php?id=' . (int) $iv['id'])) ?>"><i class="fas fa-clipboard-check"></i> View preparation</a>
+                </div>
                 <?= candidate_interview_modal($iv) ?>
               <?php endforeach; ?>
             </div>

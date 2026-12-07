@@ -522,7 +522,7 @@ class AuthController
             return ['success' => false, 'message' => 'Please enter a valid email address.'];
         }
 
-        $generic = 'If that email address is registered and still needs verification, a verification link will be sent. Please check your inbox and spam folder.';
+        $generic = "If an account with that email address still needs verification, we'll send you a new link. Please check your inbox and spam folder.";
         if (!Mailer::verificationDeliveryAvailable()) {
             return ['success' => false, 'message' => 'Email delivery is not configured yet. Please contact platform support.'];
         }
