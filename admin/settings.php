@@ -66,6 +66,7 @@ $health['maintenance'] = (($flat['maintenance_mode'] ?? '0') === '1') ? 'ON' : '
 <li><a href="<?= url('admin/placements.php') ?>" class="sidebar__link"><i class="fas fa-handshake"></i> Placements</a></li>
 <li><a href="<?= url('admin/interviews.php') ?>" class="sidebar__link"><i class="fas fa-calendar-check"></i> Interviews</a></li>
 <li><a href="<?= url('admin/selection.php') ?>" class="sidebar__link"><i class="fas fa-user-check"></i> Selection &amp; Offers</a></li>
+<li><a href="<?= url('admin/talent_pool.php') ?>" class="sidebar__link"><i class="fas fa-users"></i> Talent Pool</a></li>
 </ul>
 <div class="sidebar__section-label">Operations</div>
 <ul class="sidebar__menu">

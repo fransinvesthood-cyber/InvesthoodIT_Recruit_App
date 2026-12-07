@@ -77,6 +77,7 @@ $flashes = render_flashes();
         <ul class="sidebar__menu">
           <li><a href="<?= url('admin/programmes.php') ?>" class="sidebar__link"><i class="fas fa-graduation-cap"></i> Programmes</a></li>
           <li><a href="<?= url('admin/users.php') ?>" class="sidebar__link"><i class="fas fa-user-shield"></i> User Management</a></li>
+          <li><a href="<?= url('admin/talent_pool.php') ?>" class="sidebar__link"><i class="fas fa-users"></i> Talent Pool</a></li>
         </ul>
         <div class="sidebar__section-label">Operations</div>
         <ul class="sidebar__menu">

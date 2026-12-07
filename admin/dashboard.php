@@ -850,7 +850,7 @@ html[data-theme="dark"] .admin-chatbot__body,body.dark-mode .admin-chatbot__body
         <ul class="sidebar__menu">
           <li><a href="#admin-talent-hub" class="sidebar__link" data-section="talent-hub"><i class="fas fa-users"></i> Talent Intelligence Hub</a></li>
           <li><a href="#admin-talent-matching" class="sidebar__link" data-section="talent-matching"><i class="fas fa-handshake"></i> Talent Matching</a></li>
-          <li><a href="#admin-talent-pool" class="sidebar__link" data-section="talent-pool"><i class="fas fa-database"></i> Talent Pools</a></li>
+          <li><a href="#admin-talent-pool" class="sidebar__link" data-section="talent-pool"><i class="fas fa-database"></i> Talent Pool</a></li>
         </ul>
 
         <div class="sidebar__section-label">Operations</div>
@@ -3032,6 +3032,7 @@ $talentSkillsCategories = (int) ($talentSkillsCategoriesRow['cnt'] ?? 0);
           <div class="admin-toolbar">
             <div class="admin-toolbar__left">
               <button class="btn btn--primary btn--sm"><i class="fas fa-plus"></i> Create Talent Pool</button>
+              <a href="<?= url('admin/talent_pool.php') ?>" class="btn btn--outline btn--sm"><i class="fas fa-external-link-alt"></i> Open Talent Pool</a>
             </div>
             <div class="admin-toolbar__right">
               <div class="admin-search-bar">

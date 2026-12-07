@@ -20,13 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $result = AuthController::resendVerification($email);
 
     if ($result['success']) {
-        $msg = $result['message'];
-        // Development helper: show the actual verification link when email delivery falls back to local outbox
-        if (!empty($result['token'])) {
-            $link = url('auth/verify_email.php?token=' . rawurlencode($result['token']));
-            $msg .= ' <strong style="color:#1a56db;">Development link:</strong> <a href="' . e($link) . '" style="color:#1a56db;text-decoration:underline;">' . e($link) . '</a>';
-        }
-        set_flash('success', 'Verification Email Sent', $msg);
+        set_flash('success', 'Verification Email Sent', $result['message']);
     } else {
         set_flash('error', 'Could Not Resend', $result['message']);
     }
