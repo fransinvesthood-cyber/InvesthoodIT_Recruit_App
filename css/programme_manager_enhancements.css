@@ -333,6 +333,20 @@ html[data-theme="dark"] .pm-navbar {
     border-radius: 12px;
 
     background: var(--pm-surface);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.pm-navbar__user:hover {
+    border-color: var(--pm-primary);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, .10);
+}
+
+.pm-navbar__user:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .28);
+    outline-offset: 3px;
 }
 
 .pm-navbar__avatar {
