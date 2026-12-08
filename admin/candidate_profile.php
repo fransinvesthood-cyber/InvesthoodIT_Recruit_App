@@ -193,6 +193,20 @@ if (!$notFound && $user) {
     }
 }
 
+    // Talent pool membership & consent (read-only)
+    $talentPoolRecord = null;
+    $talentPoolConsent = null;
+    $talentPoolPreferences = [];
+    try {
+        $talentPoolRecord = TalentPool::findByCandidate($candidateId);
+        if ($talentPoolRecord) {
+            $talentPoolConsent = Consent::findForUser($candidateId, CONSENT_TALENT_POOL);
+            $talentPoolPreferences = TalentPool::getPreferences((int) $talentPoolRecord['id']);
+        }
+    } catch (Exception $ex) {
+        error_log('[ADMIN-CANDIDATE] Talent pool for user ' . $candidateId . ': ' . $ex->getMessage());
+    }
+
 $displayName = $fullName !== '' ? $fullName : ($username !== '' ? $username : 'Candidate');
 
 // Reusable read-only empty-state text.
@@ -403,6 +417,7 @@ if ($status === 'active') {
           <li><a href="<?= url('admin/dashboard.php') ?>#admin-opportunities" class="sidebar__link" data-section="opportunities"><i class="fas fa-briefcase"></i> Opportunities</a></li>
           <li><a href="<?= url('admin/dashboard.php') ?>#admin-applications" class="sidebar__link" data-section="applications"><i class="fas fa-file-alt"></i> Applications</a></li>
           <li><a href="<?= url('admin/dashboard.php') ?>#admin-talent-pool" class="sidebar__link" data-section="talent-pool"><i class="fas fa-database"></i> Talent Pools</a></li>
+          <li><a href="<?= url('admin/talent_pool.php') ?>" class="sidebar__link"><i class="fas fa-users"></i> Talent Pool</a></li>
         </ul>
       </nav>
 
@@ -721,6 +736,49 @@ if ($status === 'active') {
                           <?= e($item['label'] ?? 'Section') ?> &mdash; <?= e($item['detail'] ?? '') ?>
                         </div>
                       <?php endforeach; ?>
+                    </div>
+                  <?php endif; ?>
+                </div>
+
+                <!-- Talent Pool Information (read-only) -->
+                <div class="admin-profile-card">
+                  <div class="admin-profile-card__head"><i class="fas fa-users"></i><h3>Talent Pool Information</h3></div>
+                  <?php if ($talentPoolRecord): ?>
+                    <div class="admin-profile-kv">
+                      <div><div class="admin-profile-kv__label">Membership Status</div><div class="admin-profile-kv__value"><span class="admin-status-pill admin-status-pill--<?= e($talentPoolRecord['status'] === 'active' ? 'active' : ($talentPoolRecord['status'] === 'withdrawn' ? 'suspended' : 'pending')) ?>"><?= e(ucfirst((string) $talentPoolRecord['status'])) ?></span></div></div>
+                      <div><div class="admin-profile-kv__label">Date Joined</div><div class="admin-profile-kv__value"><?= !empty($talentPoolRecord['joined_at']) ? e(date('M j, Y', strtotime((string) $talentPoolRecord['joined_at']))) : 'No information provided' ?></div></div>
+                      <div><div class="admin-profile-kv__label">Consent Status</div><div class="admin-profile-kv__value"><?= e(ucfirst(str_replace('_', ' ', (string) ($talentPoolRecord['consent_status'] ?? 'never')))) ?></div></div>
+                      <div><div class="admin-profile-kv__label">Consent Date</div><div class="admin-profile-kv__value"><?= !empty($talentPoolRecord['consented_at']) ? e(date('M j, Y', strtotime((string) $talentPoolRecord['consented_at']))) : 'Not recorded' ?></div></div>
+                      <div><div class="admin-profile-kv__label">Consent Version</div><div class="admin-profile-kv__value"><?= !empty($talentPoolRecord['consent_version']) ? e((string) $talentPoolRecord['consent_version']) : 'Not recorded' ?></div></div>
+                    </div>
+                    <?php if (!empty($talentPoolPreferences)): ?>
+                      <div style="margin-top:1rem;">
+                        <div class="admin-profile-kv__label" style="margin-bottom:0.45rem;">Saved Career Preferences</div>
+                        <div class="admin-skill-tags" style="flex-wrap:wrap;">
+                          <?php
+                          $prefLabels = [
+                            'preferred_career_field' => 'Preferred Career Field',
+                            'programme_category' => 'Preferred Programme Category',
+                            'employment_type' => 'Preferred Employment Type',
+                            'preferred_location' => 'Preferred Location',
+                          ];
+                          foreach ($talentPoolPreferences as $type => $values):
+                            $label = $prefLabels[$type] ?? ucfirst(str_replace('_', ' ', $type));
+                            ?>
+                            <div style="margin-bottom:0.5rem;"><span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-lighter);display:block;margin-bottom:0.15rem;"><?= e($label) ?></span>
+                              <?php foreach ($values as $value): ?>
+                                <span class="admin-skill-tag admin-skill-tag--soft"><?= e((string) $value) ?></span>
+                              <?php endforeach; ?>
+                            </div>
+                          <?php endforeach; ?>
+                        </div>
+                      </div>
+                    <?php endif; ?>
+                  <?php else: ?>
+                    <div class="admin-empty-state admin-empty-state--compact">
+                      <div class="admin-empty-state__icon"><i class="fas fa-user-plus"></i></div>
+                      <h3>Not a Talent Pool Member</h3>
+                      <p>This candidate has not joined the InvesthoodIT Talent Pool.</p>
                     </div>
                   <?php endif; ?>
                 </div>

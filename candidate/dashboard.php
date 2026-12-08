@@ -13,6 +13,12 @@ require_role('candidate');
 $userId = (int) current_user_id();
 $user = current_user();
 $profile = CandidateProfile::ensureForUser($userId);
+$talentPoolRecord = TalentPool::findByCandidate($userId);
+$tpActive = TalentPool::isActive($userId);
+$tpRegistered = $talentPoolRecord !== null;
+$tpWithdrawn = $tpRegistered
+    && (($talentPoolRecord['status'] ?? '') === TalentPool::STATUS_WITHDRAWN
+        || ($talentPoolRecord['consent_status'] ?? '') === TalentPool::CONSENT_WITHDRAWN);
 $completion = (int) ($profile['completion_percent'] ?? CandidateProfile::calculateCompletion($userId));
 $fullName = $user['fullname'] ?? 'Candidate';
 $qualifications = Qualification::forUser($userId);
@@ -252,6 +258,7 @@ $flashes = render_flashes();
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="<?= url('css/styles.css') ?>">
   <link rel="stylesheet" href="<?= url('css/opportunities.css') ?>">
+  <link rel="stylesheet" href="<?= url('css/candidate_talent_pool.css') ?>">
   <link rel="stylesheet" href="<?= url('css/candidate_offers.css') ?>">
   <link rel="stylesheet" href="<?= url('css/candidate_notifications.css') ?>?v=20261117-deliverable-links">
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
@@ -284,6 +291,7 @@ $flashes = render_flashes();
           <li><a href="#dashboard-opportunities" class="sidebar__link" data-section="opportunities"><i class="fas fa-briefcase"></i> Opportunities</a></li>
           <li><a href="#dashboard-applications" class="sidebar__link" data-section="applications"><i class="fas fa-file-alt"></i> Applications</a></li>
           <li><a href="#dashboard-talent" class="sidebar__link" data-section="talent"><i class="fas fa-users"></i> Talent Profile</a></li>
+          <li><a href="#dashboard-talent-pool" class="sidebar__link"><i class="fas fa-database"></i> Talent Pool</a></li>
           <li><a href="#dashboard-programmes" class="sidebar__link" data-section="programmes"><i class="fas fa-graduation-cap"></i> Programmes</a></li>
           <li><a href="#dashboard-placements" class="sidebar__link" data-section="placements"><i class="fas fa-briefcase"></i> Placements</a></li>
           <li><a href="#dashboard-learning" class="sidebar__link" data-section="learning"><i class="fas fa-book-open"></i> Learning & Skills</a></li>
@@ -414,7 +422,7 @@ $flashes = render_flashes();
                   <p class="welcome-card__title"><?= e($profile['professional_title'] ?? ($user['role_name'] ?? 'Candidate')) ?></p>
                   <div class="welcome-card__meta">
                     <span class="welcome-card__badge welcome-card__badge--success"><i class="fas fa-circle"></i> Available</span>
-                    <span class="welcome-card__badge welcome-card__badge--primary"><i class="fas fa-users"></i> Talent Pool: Active</span>
+                    <span class="welcome-card__badge welcome-card__badge--<?= $tpActive ? 'success' : 'amber' ?>"><i class="fas fa-users"></i> Talent Pool: <?= $tpActive ? 'Active' : 'Inactive' ?></span>
                     <span class="welcome-card__badge welcome-card__badge--amber"><i class="fas fa-graduation-cap"></i> Programme: Enrolled</span>
                   </div>
                 </div>
@@ -436,7 +444,7 @@ $flashes = render_flashes();
 <div class="welcome-card__actions">
               <a href="<?= url('candidate/profile.php') ?>" class="btn btn--primary btn--sm"><i class="fas fa-user-edit"></i> Complete Profile</a>
               <a href="<?= url('candidate/opportunities.php') ?>" class="btn btn--outline btn--sm"><i class="fas fa-search"></i> Explore Opportunities</a>
-              <a href="#dashboard-talent" class="btn btn--outline btn--sm"><i class="fas fa-users"></i> Join Talent Pools</a>
+              <a href="<?= $tpActive ? url('candidate/talent_pool.php#talent-preferences') : '#dashboard-talent-pool' ?>" class="btn btn--outline btn--sm"><i class="fas <?= $tpActive ? 'fa-sliders-h' : 'fa-users' ?>"></i> <?= $tpActive ? 'Manage Talent Pool' : 'Join Talent Pool' ?></a>
               <a href="<?= url('candidate/profile.php#profile-professional') ?>" class="btn btn--ghost btn--sm"><i class="fas fa-clock"></i> Update Availability</a>
 <a href="<?= url('candidate/profile.php#profile-documents') ?>" class="btn btn--ghost btn--sm"><i class="fas fa-upload"></i> Upload Documents</a>
               <a href="<?= url('candidate/settings.php') ?>" class="btn btn--ghost btn--sm"><i class="fas fa-cog"></i> Settings</a>
@@ -879,6 +887,63 @@ $flashes = render_flashes();
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================
+             S5A: JOIN TALENT POOL
+             ============================================= -->
+        <section class="dash-section tp-dashboard-section" id="dashboard-talent-pool" aria-labelledby="talentPoolHeading">
+          <div class="section__header" style="text-align:left;margin-bottom:1.5rem;">
+            <h2 class="section__title" id="talentPoolHeading" style="font-size:1.5rem;">Join Our <span class="text-gradient">Talent Pool</span></h2>
+          </div>
+
+          <div class="tp-dashboard-card<?= $tpActive ? ' tp-dashboard-card--active' : ($tpWithdrawn ? ' tp-dashboard-card--withdrawn' : '') ?>">
+            <div class="tp-dashboard-card__content">
+              <?php if ($tpActive): ?>
+                <div class="tp-dashboard-card__status">
+                  <span class="tp-dashboard-card__icon tp-dashboard-card__icon--active"><i class="fas fa-check"></i></span>
+                  <span class="tp-dashboard-status tp-dashboard-status--active"><i class="fas fa-circle"></i> Active member</span>
+                </div>
+                <h3>You are part of our Talent Pool</h3>
+                <p>Your profile is available for consideration for future opportunities that match your skills and interests.</p>
+                <?php if (!empty($talentPoolRecord['joined_at'])): ?>
+                <p class="tp-dashboard-card__joined"><i class="far fa-calendar-check"></i> Joined <?= e(format_date($talentPoolRecord['joined_at'], 'd M Y')) ?></p>
+                <?php endif; ?>
+              <?php else: ?>
+                <div class="tp-dashboard-card__status">
+                  <span class="tp-dashboard-card__icon"><i class="fas fa-users"></i></span>
+                  <?php if ($tpWithdrawn): ?>
+                  <span class="tp-dashboard-status tp-dashboard-status--withdrawn"><i class="fas fa-pause-circle"></i> Withdrawn</span>
+                  <?php elseif ($tpRegistered): ?>
+                  <span class="tp-dashboard-status tp-dashboard-status--inactive"><i class="fas fa-circle"></i> Inactive</span>
+                  <?php endif; ?>
+                </div>
+                <h3><?= $tpWithdrawn ? 'Rejoin our Talent Pool' : 'Get noticed for what comes next' ?></h3>
+                <p>Stay connected with InvesthoodIT and be considered for future graduate programmes, career opportunities, internships, and other opportunities that match your skills and interests.</p>
+                <ul class="tp-dashboard-benefits">
+                  <li><i class="fas fa-check"></i><span>Get visibility for future opportunities.</span></li>
+                  <li><i class="fas fa-check"></i><span>Be considered for relevant graduate programmes and career opportunities.</span></li>
+                  <li><i class="fas fa-check"></i><span>Keep your professional profile available for future opportunities.</span></li>
+                  <li><i class="fas fa-check"></i><span>Receive consideration based on your skills, qualifications, and career interests.</span></li>
+                </ul>
+              <?php endif; ?>
+            </div>
+
+            <div class="tp-dashboard-card__action">
+              <?php if ($tpActive): ?>
+              <a href="<?= url('candidate/talent_pool.php') ?>" class="btn btn--primary">
+                <i class="fas fa-database"></i> Manage Talent Pool
+              </a>
+              <a href="<?= url('candidate/talent_pool.php#talent-preferences') ?>" class="tp-dashboard-card__secondary">Manage Preferences <i class="fas fa-arrow-right"></i></a>
+              <?php else: ?>
+              <div class="tp-dashboard-card__action-icon"><i class="fas fa-paper-plane"></i></div>
+              <p>Join once, stay connected to what’s next.</p>
+              <button type="button" class="btn btn--primary" data-tp-join-open>
+                <i class="fas fa-user-plus"></i> <?= $tpWithdrawn ? 'Rejoin Talent Pool' : 'Join Talent Pool' ?>
+              </button>
+              <?php endif; ?>
             </div>
           </div>
         </section>
@@ -1453,9 +1518,9 @@ $flashes = render_flashes();
               <div class="quick-action-card__icon quick-action-card__icon--green"><i class="fas fa-upload"></i></div>
               <span>Upload CV</span>
             </a>
-            <a href="#dashboard-talent" class="quick-action-card">
-              <div class="quick-action-card__icon quick-action-card__icon--amber"><i class="fas fa-users"></i></div>
-              <span>Join Talent Pools</span>
+            <a href="<?= $tpActive ? url('candidate/talent_pool.php#talent-preferences') : '#dashboard-talent-pool' ?>" class="quick-action-card">
+              <div class="quick-action-card__icon quick-action-card__icon--amber"><i class="fas <?= $tpActive ? 'fa-sliders-h' : 'fa-users' ?>"></i></div>
+              <span><?= $tpActive ? 'Manage Talent Pool' : 'Join Talent Pool' ?></span>
             </a>
             <a href="<?= url('candidate/profile.php#profile-professional') ?>" class="quick-action-card">
               <div class="quick-action-card__icon quick-action-card__icon--purple"><i class="fas fa-clock"></i></div>
@@ -1538,6 +1603,38 @@ $flashes = render_flashes();
 </main>
   </div>
 
+      <?php if (!$tpActive): ?>
+      <div class="modal-overlay tp-join-modal" id="tpJoinPoolModal" role="dialog" aria-modal="true" aria-labelledby="tpJoinPoolTitle" aria-describedby="tpJoinPoolDescription" aria-hidden="true">
+        <div class="modal">
+          <button type="button" class="tp-join-modal__close" data-tp-join-close aria-label="Close dialog">
+            <i class="fas fa-times"></i>
+          </button>
+          <div class="modal__icon modal__icon--info"><i class="fas fa-users"></i></div>
+          <span class="tp-join-modal__eyebrow">InvesthoodIT Talent Pool</span>
+          <h3 id="tpJoinPoolTitle"><?= $tpWithdrawn ? 'Rejoin the Talent Pool?' : 'Join Our Talent Pool?' ?></h3>
+          <p id="tpJoinPoolDescription">Your profile can be considered for future graduate programmes, career opportunities, internships, and other opportunities that match your skills and interests.</p>
+
+          <form method="post" action="<?= url('candidate/talent_pool_action.php') ?>" class="tp-join-modal__form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="join">
+            <input type="hidden" name="source" value="dashboard">
+            <div class="tp-join-modal__privacy">
+              <i class="fas fa-shield-alt" aria-hidden="true"></i>
+              <p>InvesthoodIT will store and process your profile information for future recruitment and programme opportunities. Your profile may be reviewed by authorised recruitment personnel. Joining does not guarantee employment or placement, and you may withdraw your consent at any time.</p>
+            </div>
+            <label class="tp-join-modal__consent">
+              <input type="checkbox" name="consent" value="1" required>
+              <span>I have read and agree to the consent and privacy information above.</span>
+            </label>
+            <div class="tp-join-modal__actions">
+              <button type="button" class="btn btn--ghost" data-tp-join-close>Cancel</button>
+              <button type="submit" class="btn btn--primary"><i class="fas fa-check"></i> <?= $tpWithdrawn ? 'Rejoin Talent Pool' : 'Join Talent Pool' ?></button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <?php endif; ?>
+
   <!-- =============================================
        SIGN OUT CONFIRMATION MODAL
        ============================================= -->
@@ -1578,6 +1675,45 @@ $flashes = render_flashes();
     });
   })();
   </script>
+  <?php if (!$tpActive): ?>
+  <script>
+  (function () {
+    var modal = document.getElementById('tpJoinPoolModal');
+    var previousFocus = null;
+    if (!modal) return;
+
+    function closeJoinModal() {
+      modal.classList.remove('active');
+      modal.setAttribute('aria-hidden', 'true');
+      if (previousFocus) previousFocus.focus();
+    }
+
+    document.querySelectorAll('[data-tp-join-open]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        previousFocus = document.activeElement;
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        var consent = modal.querySelector('input[name="consent"]');
+        if (consent) consent.focus();
+      });
+    });
+
+    modal.querySelectorAll('[data-tp-join-close]').forEach(function (button) {
+      button.addEventListener('click', closeJoinModal);
+    });
+
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) closeJoinModal();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal.classList.contains('active')) {
+        closeJoinModal();
+      }
+    });
+  })();
+  </script>
+  <?php endif; ?>
   <?= $flashes ?>
   <script src="<?= url('candidate/theme.js') ?>?v=20261112-profilemenu1" defer></script>
 </body>

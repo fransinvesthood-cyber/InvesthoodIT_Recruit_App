@@ -715,5 +715,7 @@ $currentStatus =
     </main>
 </div>
 <script src="<?= url('js/programme_manager_enhancements.js') ?>?v=20260920"></script>
+
+<script src="<?= url('js/original_pm_sidebar.js') ?>?v=20261208"></script>
 </body>
 </html>

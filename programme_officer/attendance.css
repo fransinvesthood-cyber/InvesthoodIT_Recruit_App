@@ -1,0 +1,52 @@
+/* Candidate Participation & Attendance Compliance Monitoring */
+/* Also reuses the layout / form / checkbox rules from issues.css, loaded here for the shared classes. */
+@import url('issues.css');
+
+.po-att-table { min-width: 860px; }
+.po-att-table td { vertical-align: top; }
+.po-att-table td select,
+.po-att-table td input[type="text"] {
+    width: 100%; min-width: 120px; box-sizing: border-box; padding: 8px 10px; font: inherit; font-size: .8125rem;
+    border: 1px solid var(--po-border, #d0d5dd); border-radius: 10px;
+    background: var(--po-soft, #f8fafc); color: var(--po-text, #101828);
+}
+.po-att-table td select:disabled { opacity: .45; }
+
+/* Attendance rate bar */
+.po-att-rate { display: flex; align-items: center; gap: 10px; min-width: 130px; }
+.po-att-rate strong { min-width: 40px; font-size: .9rem; }
+.po-att-rate__track { flex: 1; height: 7px; border-radius: 999px; background: var(--po-border, #e4e7ec); overflow: hidden; }
+.po-att-rate__track span { display: block; height: 100%; border-radius: 999px; background: #22c55e; }
+.po-att-rate--at_risk .po-att-rate__track span { background: #f59e0b; }
+.po-att-rate--non_compliant .po-att-rate__track span { background: #ef4444; }
+.po-att-rate--at_risk strong { color: #f59e0b; }
+.po-att-rate--non_compliant strong { color: #ef4444; }
+
+/* Register page */
+.po-att-settings { padding: 16px 18px 6px; display: grid; gap: 12px; }
+.po-att-check { display: flex; align-items: center; gap: 8px; font-size: .8125rem; align-self: end; }
+.po-att-bulk { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.po-att-actions { padding: 16px 18px 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Inline follow-up update form */
+.po-att-inline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.po-att-inline select,
+.po-att-inline input {
+    padding: 9px 12px; font: inherit; font-size: .8rem; box-sizing: border-box;
+    border: 1px solid var(--po-border, #d0d5dd); border-radius: 10px;
+    background: var(--po-soft, #f8fafc); color: var(--po-text, #101828);
+}
+.po-att-inline input { flex: 1 1 240px; min-width: 200px; }
+
+/* Small button size used in tables */
+.po-btn--sm { padding: 7px 12px; font-size: .75rem; }
+
+/* Filter checkboxes: override the global input styling (same fix as issues) */
+.po-filter .po-issue-checks { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px; }
+.po-filter .po-issue-checks label { display: inline-flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.po-filter .po-issue-checks input[type="checkbox"],
+.po-att-check input[type="checkbox"] {
+    width: 16px !important; height: 16px !important; min-width: 16px;
+    padding: 0 !important; margin: 0; flex: 0 0 16px;
+    accent-color: var(--po-primary, #2563eb);
+}

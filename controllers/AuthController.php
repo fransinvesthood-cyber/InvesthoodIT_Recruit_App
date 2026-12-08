@@ -99,9 +99,17 @@ class AuthController
         // ---- 5. Hash password & create user ----
         $passwordHash = password_hash($clean['password'], PASSWORD_DEFAULT);
 
+        $verificationToken = null;
+        $verifyRequired = true;
+        if (class_exists('SystemSettings', false)) {
+            try {
+                $verifyRequired = SystemSettings::getBool('email_verification_required', true);
+            } catch (Throwable $ex) {
+            }
+        }
+
         try {
             Database::beginTransaction();
-
             $userId = User::create([
                 'role_id'             => (int) $role['id'],
                 'first_name'          => $clean['first_name'],
@@ -119,69 +127,77 @@ class AuthController
                 'status'              => STATUS_PENDING,
             ]);
 
-            // ---- 6. Generate verification token & send email ----
-            // When verification is not required, activate immediately.
-            $verifyRequired = true;
-            if (class_exists('SystemSettings', false)) {
-                try {
-                    $verifyRequired = SystemSettings::getBool('email_verification_required', true);
-                } catch (Throwable $ex) {
-                }
-            }
+            // ---- 6. Store the hashed token in the account transaction ----
             if (!$verifyRequired) {
                 User::update($userId, ['email_verified_at' => date('Y-m-d H:i:s'), 'status' => STATUS_ACTIVE]);
             } else {
-                $token = Token::generate();
-                EmailVerification::create($userId, Token::hash($token));
-                $sendIt = true;
-                if (class_exists('SettingsMail', false)) {
-                    try {
-                        $sendIt = SettingsMail::allowed('verification');
-                    } catch (Throwable $ex) {
-                    }
-                }
-                if ($sendIt) {
-                    $emailSent = Mailer::sendVerificationEmail($clean['email'], $clean['first_name'], $token);
-                    if (!$emailSent) {
-                        error_log('[Auth] Verification email failed for user ' . $userId);
-                    }
-                }
-            }
-
-            Database::commit();
-
-            // Welcome email (honours the registration toggle; the master
-            // mail switch inside Mailer::send is the final backstop).
-            try {
-                $sendWelcome = true;
-                if (class_exists('SettingsMail', false)) {
-                    $sendWelcome = SettingsMail::allowed('registration');
-                }
-                if ($sendWelcome) {
-                    $site = class_exists('SystemSettings', false) ? SystemSettings::get('site_name', APP_NAME) : APP_NAME;
-                    Mailer::send(
-                        $clean['email'],
-                        $clean['first_name'],
-                        'Welcome to ' . $site,
-                        '<p>Hello ' . htmlspecialchars($clean['first_name']) . ',</p>'
-                        . '<p>Welcome to the ' . htmlspecialchars($site) . ' talent community. Your account has been created successfully.</p>'
-                        . '<p>You can now sign in and complete your profile to start applying for opportunities.</p>'
-                    );
-                }
-            } catch (Throwable $welcomeEx) {
-                error_log('[Auth] Welcome email failed: ' . $welcomeEx->getMessage());
+                $verificationToken = Token::generate();
+                EmailVerification::create($userId, Token::hash($verificationToken));
             }
 
             $user = User::find($userId);
-            return ['success' => true, 'errors' => [], 'user' => $user];
-
+            Database::commit();
         } catch (Throwable $ex) {
-            if (Database::getConnection()->errno) {
+            try {
                 Database::rollback();
+            } catch (Throwable $rollbackEx) {
+                error_log('[Auth] Registration rollback failed: ' . $rollbackEx->getMessage());
             }
             error_log('[Auth] Registration error: ' . $ex->getMessage());
             return ['success' => false, 'errors' => ['general' => 'An error occurred during registration. Please try again.'], 'user' => null];
         }
+
+        // Delivery happens only after both the account and token are committed.
+        $emailSent = false;
+        if ($verificationToken !== null) {
+            $sendVerification = true;
+            if (class_exists('SettingsMail', false)) {
+                $sendVerification = SettingsMail::allowed('verification');
+            }
+            if ($sendVerification) {
+                try {
+                    $emailSent = Mailer::sendVerificationEmail(
+                        $clean['email'],
+                        $clean['first_name'],
+                        $verificationToken
+                    );
+                } catch (Throwable $mailEx) {
+                    error_log('[Auth] Verification email failed for user ' . $userId . ': ' . $mailEx->getMessage());
+                }
+                if (!$emailSent) {
+                    error_log('[Auth] Verification email failed for user ' . $userId);
+                }
+            }
+        }
+
+        // Welcome email (honours the registration toggle).
+        try {
+            $sendWelcome = !class_exists('SettingsMail', false) || SettingsMail::allowed('registration');
+            if ($sendWelcome) {
+                $site = class_exists('SystemSettings', false) ? SystemSettings::get('site_name', APP_NAME) : APP_NAME;
+                Mailer::send(
+                    $clean['email'],
+                    $clean['first_name'],
+                    'Welcome to ' . $site,
+                    '<p>Hello ' . htmlspecialchars($clean['first_name'], ENT_QUOTES, 'UTF-8') . ',</p>'
+                    . '<p>Welcome to the ' . htmlspecialchars($site, ENT_QUOTES, 'UTF-8') . ' talent community. Your account has been created successfully.</p>'
+                    . ($verifyRequired
+                        ? '<p>Please verify your email address before signing in.</p>'
+                        : '<p>You can now sign in and complete your profile to start applying for opportunities.</p>')
+                );
+            }
+        } catch (Throwable $welcomeEx) {
+            error_log('[Auth] Welcome email failed: ' . $welcomeEx->getMessage());
+        }
+
+        return [
+            'success' => true,
+            'errors' => [],
+            'user' => $user,
+            'verification_required' => $verifyRequired,
+            'verification_email_sent' => $emailSent,
+            'verification_token' => $verificationToken,
+        ];
     }
 
     /**
@@ -250,8 +266,8 @@ class AuthController
             } catch (Throwable $ex) {
             }
         }
-        if ($verifyRequired && $user['status'] === STATUS_PENDING) {
-            return ['success' => false, 'redirect' => '', 'errors' => ['unverified' => 'Please verify your email address before logging in. Check your inbox or <a href="auth/resend_verification.php">resend the verification link</a>.']];
+        if ($verifyRequired && $user['status'] === STATUS_PENDING && empty($user['email_verified_at'])) {
+            return ['success' => false, 'redirect' => '', 'errors' => ['unverified' => 'Please verify your email address before logging in.']];
         }
 
         // ---- 6. Check account status ----
@@ -432,36 +448,55 @@ class AuthController
      */
     public static function verifyEmail(string $plainToken): array
     {
-        if ($plainToken === '') {
-            return ['success' => false, 'message' => 'Verification token is missing.'];
+        if (!preg_match('/^[a-f0-9]{64}$/i', $plainToken)) {
+            return ['success' => false, 'status' => 'invalid', 'message' => 'This verification link is invalid. Please request a new one.'];
         }
 
         $hashed = Token::hash($plainToken);
-        $record = EmailVerification::findValid($hashed);
+        try {
+            Database::beginTransaction();
+            $record = EmailVerification::claimValid($hashed);
+            if (!$record) {
+                Database::rollback();
+                $existing = EmailVerification::findByHash($hashed);
+                if ($existing && !empty($existing['used_at'])) {
+                    $existingUser = User::find((int) $existing['user_id']);
+                    if ($existingUser && !empty($existingUser['email_verified_at'])) {
+                        return ['success' => true, 'status' => 'already_verified', 'message' => 'Your email address has already been verified. You can sign in now.'];
+                    }
+                }
+                if ($existing && !empty($existing['is_expired'])) {
+                    return ['success' => false, 'status' => 'expired', 'message' => 'This verification link has expired. Please request a new one.'];
+                }
+                return ['success' => false, 'status' => 'invalid', 'message' => 'This verification link is invalid. Please request a new one.'];
+            }
 
-        if (!$record) {
-            return ['success' => false, 'message' => 'This verification link is invalid or has expired. Please request a new one.'];
+            $user = User::find((int) $record['user_id']);
+            if (!$user) {
+                throw new RuntimeException('Verification token references a missing user.');
+            }
+
+            if (!empty($user['email_verified_at'])) {
+                EmailVerification::invalidateForUser((int) $user['id']);
+                Database::commit();
+                return ['success' => true, 'status' => 'already_verified', 'message' => 'Your email address has already been verified. You can sign in now.'];
+            }
+
+            EmailVerification::invalidateForUser((int) $user['id']);
+            User::update((int) $user['id'], [
+                'email_verified_at' => date('Y-m-d H:i:s'),
+                'status'            => STATUS_ACTIVE,
+            ]);
+            Database::commit();
+        } catch (Throwable $ex) {
+            try {
+                Database::rollback();
+            } catch (Throwable $rollbackEx) {
+                error_log('[Auth] Email verification rollback failed: ' . $rollbackEx->getMessage());
+            }
+            error_log('[Auth] Email verification failed: ' . $ex->getMessage());
+            return ['success' => false, 'status' => 'error', 'message' => 'We could not verify your email right now. Please try again later.'];
         }
-
-        $user = User::find((int) $record['user_id']);
-        if (!$user) {
-            return ['success' => false, 'message' => 'User account not found.'];
-        }
-
-        if (!empty($user['email_verified_at'])) {
-            // Already verified — mark token used to prevent reuse
-            EmailVerification::markUsed((int) $record['id']);
-            return ['success' => true, 'message' => 'Your email has already been verified. You can log in now.'];
-        }
-
-        // Mark verified & activate account
-        EmailVerification::markUsed((int) $record['id']);
-        EmailVerification::invalidateForUser((int) $user['id']);
-
-        User::update((int) $user['id'], [
-            'email_verified_at' => date('Y-m-d H:i:s'),
-            'status'            => STATUS_ACTIVE,
-        ]);
 
         // In-app account notification (best-effort, duplicate-proof —
         // re-using a token after verification never raises it again).
@@ -471,7 +506,7 @@ class AuthController
             error_log('[Auth] email verified notification: ' . $notifEx->getMessage());
         }
 
-        return ['success' => true, 'message' => 'Your email has been verified successfully. You can now log in.'];
+        return ['success' => true, 'status' => 'verified', 'message' => 'Your email has been verified successfully. You can now sign in.'];
     }
 
     /**
@@ -483,28 +518,109 @@ class AuthController
     public static function resendVerification(string $email): array
     {
         $email = Sanitizer::email($email);
-        if ($email === '') {
-            return ['success' => false, 'message' => 'Please enter your email address.'];
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['success' => false, 'message' => 'Please enter a valid email address.'];
+        }
+
+        $generic = "If an account with that email address still needs verification, we'll send you a new link. Please check your inbox and spam folder.";
+        if (!Mailer::verificationDeliveryAvailable()) {
+            return ['success' => false, 'message' => 'Email delivery is not configured yet. Please contact platform support.'];
+        }
+
+        try {
+            $allowed = EmailVerificationRequest::recordAndCheck($email, client_ip());
+        } catch (Throwable $ex) {
+            error_log('[Auth] Verification resend rate-limit error: ' . $ex->getMessage());
+            return ['success' => false, 'message' => 'We could not process your request right now. Please try again later.'];
+        }
+
+        if (!$allowed) {
+            return ['success' => true, 'message' => $generic];
         }
 
         $user = User::findByEmail($email);
         if (!$user) {
-            // Don't reveal whether email exists
-            return ['success' => true, 'message' => 'If that email is registered, a new verification link has been sent.'];
+            return ['success' => true, 'message' => $generic];
         }
 
         if (!empty($user['email_verified_at']) || $user['status'] !== STATUS_PENDING) {
-            return ['success' => true, 'message' => 'If that email is registered, a new verification link has been sent.'];
+            return ['success' => true, 'message' => $generic];
         }
 
-        // Invalidate old tokens & create a new one
-        EmailVerification::invalidateForUser((int) $user['id']);
+        $token = self::issueVerificationEmail($user);
+        if ($token === false) {
+            return ['success' => false, 'message' => 'We could not send a verification link right now. Please try again later.'];
+        }
 
-        $token = Token::generate();
-        EmailVerification::create((int) $user['id'], Token::hash($token));
-        Mailer::sendVerificationEmail($user['email'], $user['first_name'], $token);
+        return ['success' => true, 'message' => $generic, 'token' => $token];
+    }
+
+    /**
+     * Resend for the authenticated user's own account.
+     */
+    public static function resendVerificationForUser(int $userId): array
+    {
+        $user = User::find($userId);
+        if (!$user || !empty($user['email_verified_at'])) {
+            return ['success' => false, 'message' => 'Your email address is already verified or the account is unavailable.'];
+        }
+
+        try {
+            if (!EmailVerificationRequest::recordAndCheck((string) $user['email'], client_ip())) {
+                return ['success' => false, 'message' => 'Please wait before requesting another verification email.'];
+            }
+        } catch (Throwable $ex) {
+            error_log('[Auth] Verification resend rate-limit error: ' . $ex->getMessage());
+            return ['success' => false, 'message' => 'We could not process your request right now. Please try again later.'];
+        }
+
+        if (!self::issueVerificationEmail($user)) {
+            return ['success' => false, 'message' => 'We could not send a verification link right now. Please try again later.'];
+        }
 
         return ['success' => true, 'message' => 'A new verification link has been sent to your email address.'];
+    }
+
+    /****
+     * Replace the user's outstanding token and send its plaintext only by email.
+     * Returns the plaintext token on success, false on failure.
+     */
+    private static function issueVerificationEmail(array $user): string|false
+    {
+        if (class_exists('SettingsMail', false) && !SettingsMail::allowed('verification')) {
+            return false;
+        }
+
+        $token = Token::generate();
+        try {
+            Database::beginTransaction();
+            EmailVerification::invalidateForUser((int) $user['id']);
+            EmailVerification::create((int) $user['id'], Token::hash($token));
+            Database::commit();
+        } catch (Throwable $ex) {
+            try {
+                Database::rollback();
+            } catch (Throwable $rollbackEx) {
+                error_log('[Auth] Verification token rollback failed: ' . $rollbackEx->getMessage());
+            }
+            error_log('[Auth] Verification token creation failed for user ' . (int) $user['id'] . ': ' . $ex->getMessage());
+            return false;
+        }
+
+        try {
+            $sent = Mailer::sendVerificationEmail(
+                (string) $user['email'],
+                (string) $user['first_name'],
+                $token
+            );
+            if (!$sent) {
+                error_log('[Auth] Verification email failed for user ' . (int) $user['id']);
+            }
+            return $sent ? $token : false;
+        } catch (Throwable $ex) {
+            error_log('[Auth] Verification email failed for user ' . (int) $user['id'] . ': ' . $ex->getMessage());
+            return false;
+        }
     }
 
     /**

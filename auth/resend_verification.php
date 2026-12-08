@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     enforce_csrf();
 
     $email = $_POST['email'] ?? '';
+    $email = is_string($email) ? $email : '';
     $result = AuthController::resendVerification($email);
 
     if ($result['success']) {
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_flash('error', 'Could Not Resend', $result['message']);
     }
 
-    safe_redirect('login.php');
+    safe_redirect('resend-verification.php');
 }
 ?>
 <!DOCTYPE html>

@@ -24,12 +24,22 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $result = AuthController::register($_POST);
 
 if ($result['success']) {
-    set_flash(
-        'success',
-        'Registration Successful!',
-        'Welcome to the Investhood IT Talent Community. A verification email has been sent to ' . $result['user']['email'] . '. Please verify your email to activate your account.'
-    );
-    safe_redirect('login.php');
+    if (empty($result['verification_required'])) {
+        set_flash('success', 'Registration Successful!', 'Welcome to the Investhood IT Talent Community. You can now sign in.');
+        safe_redirect('login.php');
+    } elseif (!empty($result['verification_email_sent'])) {
+        $msg = 'Welcome to the Investhood IT Talent Community. Please check your inbox for the verification link before signing in.';
+        // Development helper: show the actual verification link when email delivery falls back to local outbox
+        if (!empty($result['verification_token'])) {
+            $link = url('auth/verify_email.php?token=' . rawurlencode($result['verification_token']));
+            $msg .= ' <strong style="color:#1a56db;">Development link:</strong> <a href="' . e($link) . '" style="color:#1a56db;text-decoration:underline;">' . e($link) . '</a>';
+        }
+        set_flash('success', 'Registration Successful!', $msg);
+    } else {
+        set_flash('warning', 'Account Created', 'Your account was created, but we could not send the verification email. Use the resend option on the sign-in page to try again.');
+    }
+    $_SESSION['_verification_email'] = (string) ($result['user']['email'] ?? '');
+    safe_redirect('verification-pending.php');
 }
 
 // Registration failed — return with errors

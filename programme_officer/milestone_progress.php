@@ -88,7 +88,8 @@ require __DIR__ . '/_layout_start.php';
 
 <div class="po-page-header"><div><span class="po-page-header__eyebrow">Programme Delivery</span>
     <h2>Milestone Progress</h2>
-    <p>See each milestone's deliverables and how many are fully verified.</p></div></div>
+    <p>See each milestone's deliverables and how many are fully verified.</p></div>
+    <a class="po-btn po-btn--primary" href="<?= url('programme_officer/progression_milestone_create.php') ?>"><i class="fas fa-plus"></i> Create milestone</a></div>
 
 <section class="po-stats po-stats--4">
     <article class="po-stat"><span class="po-stat__icon po-stat__icon--blue"><i class="fas fa-flag"></i></span><strong><?= number_format($stats['milestones']) ?></strong><span>Milestones</span></article>

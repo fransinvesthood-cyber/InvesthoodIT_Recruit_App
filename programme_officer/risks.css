@@ -1,0 +1,81 @@
+.po-risk-stats{margin-bottom:16px}
+.po-risk-filter{align-items:flex-end}
+.po-risk-overdue{display:flex;align-items:center;gap:7px;min-height:40px;color:var(--po-text-2);font-size:9px;font-weight:650;white-space:nowrap}
+.po-risk-overdue input{accent-color:var(--po-primary)}
+.po-risk-form{margin-bottom:18px}
+.po-risk-form>.po-card__header{cursor:pointer;list-style:none}
+.po-risk-form>.po-card__header::-webkit-details-marker{display:none}
+.po-risk-form>.po-card__header>i{color:var(--po-muted);transition:transform .18s ease}
+.po-risk-form[open]>.po-card__header>i{transform:rotate(180deg)}
+.po-risk-form__body{padding:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.po-risk-form__body .po-field{min-width:0}
+.po-risk-form__body label,.po-risk-inline-form label,.po-risk-review-form label,.po-risk-note-form label{display:block;color:var(--po-text-2);font-size:9px;font-weight:700}
+.po-risk-form__body input,.po-risk-form__body select,.po-risk-form__body textarea,.po-risk-inline-form input,.po-risk-inline-form select,.po-risk-inline-form textarea,.po-risk-review-form input,.po-risk-review-form select,.po-risk-review-form textarea,.po-risk-note-form textarea,.po-risk-action-status input,.po-risk-action-status select{width:100%;margin-top:6px;padding:10px 11px;border:1px solid var(--po-border);border-radius:9px;outline:0;background:var(--po-soft);color:var(--po-text);font:inherit;font-size:9px}
+.po-risk-form__body input,.po-risk-form__body select,.po-risk-inline-form input,.po-risk-inline-form select,.po-risk-review-form input,.po-risk-review-form select,.po-risk-action-status input,.po-risk-action-status select{height:39px}
+.po-risk-form__body textarea,.po-risk-inline-form textarea,.po-risk-review-form textarea,.po-risk-note-form textarea{resize:vertical;line-height:1.55}
+.po-risk-form__body input:focus,.po-risk-form__body select:focus,.po-risk-form__body textarea:focus,.po-risk-inline-form input:focus,.po-risk-inline-form select:focus,.po-risk-inline-form textarea:focus,.po-risk-review-form input:focus,.po-risk-review-form select:focus,.po-risk-review-form textarea:focus{border-color:var(--po-primary);box-shadow:0 0 0 3px var(--po-primary-soft)}
+.po-risk-form__wide{grid-column:1/-1}
+.po-risk-form__actions{grid-column:1/-1;display:flex;gap:8px}
+.po-risk-table{min-width:900px}
+.po-risk-title{display:block;color:var(--po-text);text-decoration:none}
+.po-risk-title:hover strong{color:var(--po-primary)}
+.po-risk-title strong{display:block}
+.po-risk-title span{display:block;margin-top:3px;color:var(--po-muted);font-size:8px}
+.po-risk-rating{display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;font-size:8px;font-weight:800;white-space:nowrap}
+.po-risk-rating--low{background:var(--po-green-soft);color:var(--po-green)}
+.po-risk-rating--medium{background:var(--po-cyan-soft);color:var(--po-cyan)}
+.po-risk-rating--high{background:var(--po-orange-soft);color:var(--po-orange)}
+.po-risk-rating--critical{background:var(--po-red-soft);color:var(--po-red)}
+.po-risk-overdue-pill{display:inline-flex;margin-top:5px;padding:4px 7px;border-radius:999px;background:var(--po-red-soft);color:var(--po-red);font-size:7px;font-weight:800}
+.po-breadcrumb{margin:0 0 15px;display:flex;align-items:center;gap:9px;color:var(--po-muted);font-size:9px}
+.po-breadcrumb a{color:var(--po-primary);font-weight:750;text-decoration:none}
+.po-risk-detail-hero{margin-bottom:18px;padding:23px;display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid var(--po-border);border-radius:17px;background:var(--po-surface);box-shadow:var(--po-shadow)}
+.po-risk-detail-hero h2{margin:0;color:var(--po-text);font-size:clamp(22px,3vw,30px);letter-spacing:-.03em}
+.po-risk-detail-meta{margin-top:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--po-muted);font-size:9px}
+.po-risk-detail-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.65fr);align-items:start;gap:17px}
+.po-risk-detail-main,.po-risk-detail-side{display:grid;gap:17px;min-width:0}
+.po-risk-overview h4{margin:0 0 6px;font-size:10px}
+.po-risk-overview>div>p{margin:0;color:var(--po-text-2);font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+.po-risk-overview>div+div{margin-top:18px}
+.po-risk-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.po-risk-facts>div{padding:11px;border:1px solid var(--po-border);border-radius:10px;background:var(--po-soft)}
+.po-risk-facts span{display:block;color:var(--po-muted);font-size:8px}
+.po-risk-facts strong{display:block;margin-top:4px;color:var(--po-text);font-size:9px}
+.po-risk-actions{padding:14px;display:grid;gap:11px}
+.po-risk-action{padding:14px;border:1px solid var(--po-border);border-radius:12px;background:var(--po-soft)}
+.po-risk-action__head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.po-risk-action__head h4{margin:5px 0 0;color:var(--po-text);font-size:11px}
+.po-risk-action__type{color:var(--po-primary);font-size:7px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.po-risk-action>p{margin:9px 0;color:var(--po-text-2);font-size:9px;line-height:1.6}
+.po-risk-action__meta{margin-top:10px;display:flex;gap:13px;flex-wrap:wrap;color:var(--po-muted);font-size:8px}
+.po-risk-action-edit{margin-top:11px;border-top:1px solid var(--po-border);padding-top:9px}
+.po-risk-action-edit summary,.po-risk-add-action summary{color:var(--po-primary);font-size:8px;font-weight:750;cursor:pointer}
+.po-risk-inline-form{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.po-risk-inline-form label{min-width:0}
+.po-risk-action-edit__wide{grid-column:1/-1}
+.po-risk-inline-form>.po-btn{justify-self:start}
+.po-risk-action-status{margin-top:11px;display:grid;grid-template-columns:minmax(110px,.55fr) minmax(130px,1fr) auto;align-items:center;gap:8px}
+.po-risk-action-status input,.po-risk-action-status select{margin:0}
+.po-risk-add-action{margin:0 14px 14px;padding:13px;border:1px dashed var(--po-border);border-radius:11px}
+.po-risk-add-action>summary{list-style:none}
+.po-risk-add-action>summary::-webkit-details-marker{display:none}
+.po-risk-add-action>summary i{margin-right:5px}
+.po-risk-review-form{padding:15px;display:grid;gap:12px}
+.po-risk-review-form__score{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.po-risk-review-form .po-btn{margin-top:3px}
+.po-risk-score-card{padding:20px;display:grid;justify-items:center;text-align:center}
+.po-risk-score-card__number{color:var(--po-primary);font-size:42px;font-weight:850;letter-spacing:-.06em}
+.po-risk-score-card__number small{margin-left:3px;color:var(--po-muted);font-size:14px;font-weight:650}
+.po-risk-score-card>strong{font-size:10px}
+.po-risk-score-card>span{margin-top:5px;color:var(--po-muted);font-size:8px}
+.po-risk-history{margin:0;padding:17px 19px 2px;list-style:none}
+.po-risk-history li{position:relative;padding:0 0 18px 22px;display:flex;gap:11px}
+.po-risk-history li:not(:last-child):before{content:"";position:absolute;left:4px;top:11px;bottom:0;width:1px;background:var(--po-border)}
+.po-risk-history__dot{position:absolute;left:0;top:3px;width:9px;height:9px;border:2px solid var(--po-primary);border-radius:50%;background:var(--po-surface)}
+.po-risk-history li strong{display:block;font-size:9px}
+.po-risk-history li span:not(.po-risk-history__dot){display:block;margin-top:3px;color:var(--po-muted);font-size:8px}
+.po-risk-history li p{margin:6px 0 0;color:var(--po-text-2);font-size:8px;line-height:1.55;overflow-wrap:anywhere}
+.po-risk-note-form{padding:14px;border-top:1px solid var(--po-border);display:grid;gap:9px}
+.po-risk-note-form .po-btn{justify-self:start}
+@media(max-width:1050px){.po-risk-detail-grid{grid-template-columns:1fr}.po-risk-detail-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.po-risk-form__body{grid-template-columns:1fr}.po-risk-form__wide,.po-risk-form__actions{grid-column:auto}.po-risk-detail-hero{align-items:flex-start;flex-direction:column}.po-risk-detail-side{grid-template-columns:1fr}.po-risk-action-status{grid-template-columns:1fr}.po-risk-inline-form{grid-template-columns:1fr}.po-risk-action-edit__wide{grid-column:auto}.po-risk-facts{grid-template-columns:1fr 1fr}}

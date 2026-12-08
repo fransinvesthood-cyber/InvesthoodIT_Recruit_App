@@ -130,6 +130,12 @@ $flashes = render_flashes();
         </section>
 
         <!-- ===== APPLICATIONS ===== -->
+        <section class="tracker-launch" aria-label="Application tracking workspace">
+          <div><strong><i class="fas fa-route"></i> Centralised Application Tracker</strong>
+            <p>View recruitment status history and manage reminders for interviews, follow-ups and other application activities.</p></div>
+          <a class="btn btn--primary" href="<?= url('candidate/application_tracker.php') ?>">Open Application Tracker <i class="fas fa-arrow-right"></i></a>
+        </section>
+
         <section class="app-section">
           <?php if (empty($applications)): ?>
             <div class="empty-state">
