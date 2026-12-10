@@ -339,3 +339,4 @@ require_once __DIR__ . '/_issue_helpers.php';
 require_once __DIR__ . '/_attendance_helpers.php';
 require_once __DIR__ . '/_risk_helpers.php';
 require_once __DIR__ . '/_progression_helpers.php';
+require_once __DIR__ . '/_quality_helpers.php';
