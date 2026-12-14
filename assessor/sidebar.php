@@ -29,19 +29,25 @@ if ($name === '') $name = 'Assessor';
                     <i class="fas fa-calendar-check"></i> My Scheduling
                 </a>
             </li>
-            <!-- Team-wide scheduling, allocation & availability (this module) -->
+            <!-- Team-wide scheduling, allocation & availability -->
             <li>
-                <a class="sidebar__link <?= in_array($currentPage,['scheduling_team'],true)?'active':'' ?>" href="<?= url('assessor/scheduling_workload.php') ?>">
+                <a class="sidebar__link <?= in_array($currentPage,['scheduling_team'],true)?'active':'' ?>" href="<?= url('assessor/capacity_management.php') ?>">
                     <i class="fas fa-calendar-plus"></i> Scheduling &amp; Workload
                 </a>
             </li>
-            <!-- Workload analytics -->
+            <!-- Capacity planning analytics (this module) -->
+            <li>
+                <a class="sidebar__link <?= in_array($currentPage,['capacity_planner'],true)?'active':'' ?>" href="<?= url('assessor/capacity_planner.php') ?>">
+                    <i class="fas fa-gauge-high"></i> Capacity Planner
+                </a>
+            </li>
+            <!-- Workload analytics (pre-existing page) -->
             <li>
                 <a class="sidebar__link <?= in_array($currentPage,['workload'],true)?'active':'' ?>" href="<?= url('assessor/workload.php') ?>">
                     <i class="fas fa-chart-simple"></i> Workload Monitor
                 </a>
             </li>
-                        <!-- Assessor performance & quality analytics -->
+            <!-- Assessor performance & quality analytics -->
             <li>
                 <a class="sidebar__link <?= in_array($currentPage,['analytics','analytics_assessor'],true)?'active':'' ?>"
                    href="<?= url('assessor/analytics.php') ?>">
@@ -61,20 +67,20 @@ if ($name === '') $name = 'Assessor';
                 <a class="sidebar__link <?= in_array($currentPage,['progress'],true)?'active':'' ?>" href="<?= url('assessor/progress.php') ?>">
                   <i class="fas fa-bars-progress"></i> Progress Tracker
                 </a>
-        </li>
+            </li>
             <li>
                 <a class="sidebar__link <?= in_array($currentPage,['scoring'],true)?'active':'' ?>" href="<?= url('assessor/scoring_queue.php') ?>">
                     <i class="fas fa-star-half-stroke"></i> Scoring &amp; Evaluation
                 </a>
             </li>
             <!-- Assessment Session Management & Resource Coordination -->
-<li>
-    <a class="sidebar__link <?= in_array($currentPage,['sessions','session_edit','session_view'],true)?'active':'' ?>"
-       href="<?= url('assessor/sessions.php') ?>">
-        <i class="fas fa-calendar-days"></i> Assessment Sessions
-    </a>
-</li>
-                        <!-- Rubric & Scoring Criteria Management -->
+            <li>
+                <a class="sidebar__link <?= in_array($currentPage,['sessions','session_edit','session_view'],true)?'active':'' ?>"
+                   href="<?= url('assessor/sessions.php') ?>">
+                    <i class="fas fa-calendar-days"></i> Assessment Sessions
+                </a>
+            </li>
+            <!-- Rubric & Scoring Criteria Management -->
             <li>
                 <a class="sidebar__link <?= in_array($currentPage,['rubrics','rubric_edit'],true)?'active':'' ?>"
                    href="<?= url('assessor/rubrics.php') ?>">
