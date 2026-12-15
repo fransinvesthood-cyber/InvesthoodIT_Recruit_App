@@ -102,89 +102,14 @@ $consentDefs = [
   <div class="dashboard">
 
     <!-- ===== SIDEBAR ===== -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__header">
-        <a href="<?= url('index.php') ?>" class="logo">
-          <span class="logo__icon"><i class="fas fa-code"></i></span>
-          <span class="logo__text">Investhood <span class="logo__accent">IT</span></span>
-        </a>
-        <button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-
-      <nav class="sidebar__nav">
-        <div class="sidebar__section-label">Main</div>
-        <ul class="sidebar__menu">
-          <li><a href="<?= url('candidate/dashboard.php') ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-          <li><a href="<?= url('candidate/profile.php') ?>" class="sidebar__link"><i class="fas fa-user"></i> My Profile</a></li>
-          <li><a href="<?= url('candidate/settings.php') ?>" class="sidebar__link active"><i class="fas fa-cog"></i> Settings</a></li>
-        </ul>
-
-        <div class="sidebar__section-label">Account</div>
-        <ul class="sidebar__menu">
-          <li><a href="#settings-account" class="sidebar__link" data-settings="account"><i class="fas fa-user-cog"></i> Account</a></li>
-          <li><a href="#settings-security" class="sidebar__link" data-settings="security"><i class="fas fa-shield-alt"></i> Security</a></li>
-          <li><a href="#settings-notifications" class="sidebar__link" data-settings="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
-          <li><a href="#settings-privacy" class="sidebar__link" data-settings="privacy"><i class="fas fa-user-shield"></i> Privacy &amp; Consent</a></li>
-          <li><a href="#settings-preferences" class="sidebar__link" data-settings="preferences"><i class="fas fa-sliders-h"></i> Preferences</a></li>
-          <li><a href="#settings-data" class="sidebar__link" data-settings="data"><i class="fas fa-folder-open"></i> Documents &amp; Data</a></li>
-          <li><a href="#settings-sessions" class="sidebar__link" data-settings="sessions"><i class="fas fa-signal"></i> Sessions</a></li>
-        </ul>
-      </nav>
-
-      <div class="sidebar__footer">
-        <div class="sidebar__user">
-          <div class="sidebar__user-avatar">
-            <img src="<?= $avatar ?>" alt="Profile">
-          </div>
-          <div class="sidebar__user-info">
-            <span class="sidebar__user-name"><?= e($fullName ?: ($user['username'] ?? 'Candidate')) ?></span>
-            <span class="sidebar__user-role"><?= e($session['role_name'] ?? 'Candidate') ?></span>
-          </div>
-        </div>
-        <a href="<?= url('auth/logout.php') ?>" class="sidebar__logout">
-          <i class="fas fa-sign-out-alt"></i> Sign Out
-        </a>
-      </div>
-    </aside>
+    <?php require __DIR__ . '/sidebar.php'; ?>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ===== MAIN CONTENT ===== -->
     <main class="dashboard__main">
 
-      <header class="dash-header" id="dashHeader">
-        <div class="dash-header__left">
-          <button type="button" class="dash-header__toggle" id="sidebarToggle" aria-label="Show or hide menu" aria-controls="sidebar" aria-expanded="false">
-            <i class="fas fa-bars"></i>
-          </button>
-          <div class="dash-header__search" id="dashSearch">
-            <i class="fas fa-search"></i>
-            <input type="text" class="dash-header__search-input" placeholder="Search settings... " aria-label="Search settings">
-          </div>
-        </div>
-        <div class="dash-header__right">
-          <button class="dash-header__icon-btn" id="themeToggle" aria-label="Toggle dark mode">
-            <i class="fas fa-moon"></i>
-          </button>
-          <a href="<?= url('candidate/dashboard.php') ?>" class="dash-header__icon-btn" aria-label="Back to dashboard" title="Back to dashboard">
-            <i class="fas fa-th-large"></i>
-          </a>
-          <div class="dash-header__user profile-menu" data-profile-menu>
-            <button type="button" class="dash-header__avatar-trigger" data-profile-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
-              <img src="<?= $avatar ?>" alt="Profile" class="dash-header__avatar">
-              <span class="profile-menu__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-            </button>
-            <div class="profile-menu__panel" data-profile-menu-panel aria-hidden="true">
-              <a href="<?= url('candidate/profile.php') ?>" class="profile-menu__item"><i class="fas fa-user"></i><span>Profile</span></a>
-              <a href="<?= url('candidate/settings.php') ?>" class="profile-menu__item"><i class="fas fa-cog"></i><span>Settings</span></a>
-              <div class="profile-menu__divider"></div>
-              <a href="<?= url('auth/logout.php') ?>" class="profile-menu__item profile-menu__item--logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
-            </div>
-          </div>
-        </div>
-      </header>
+      <?php require __DIR__ . '/navbar.php'; ?>
 
       <div class="dash-content settings-layout" id="dashContent">
 

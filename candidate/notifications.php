@@ -111,107 +111,12 @@ $flashes = render_flashes();
   <div class="dashboard">
 
     <!-- ===== SIDEBAR ===== -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__header">
-        <a href="<?= url('index.php') ?>" class="logo">
-          <span class="logo__icon"><i class="fas fa-code"></i></span>
-          <span class="logo__text">Investhood <span class="logo__accent">IT</span></span>
-        </a>
-        <button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
-      </div>
-      <nav class="sidebar__nav">
-        <div class="sidebar__section-label">Main</div>
-        <ul class="sidebar__menu">
-          <li><a href="<?= url('candidate/dashboard.php') ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-          <li><a href="<?= url('candidate/opportunities.php') ?>" class="sidebar__link"><i class="fas fa-briefcase"></i> Opportunities</a></li>
-          <li><a href="<?= url('candidate/applications.php') ?>" class="sidebar__link"><i class="fas fa-file-alt"></i> Applications</a></li>
-          <li><a href="<?= url('candidate/interviews.php') ?>" class="sidebar__link"><i class="fas fa-calendar-check"></i> Interviews</a></li>
-          <li><a href="<?= url('candidate/offers.php') ?>" class="sidebar__link"><i class="fas fa-envelope-open-text"></i> Offers</a></li>
-          <li><a href="<?= url('candidate/notifications.php') ?>" class="sidebar__link active"><i class="fas fa-bell"></i> Notifications</a></li>
-          <li><a href="<?= url('candidate/profile.php') ?>" class="sidebar__link"><i class="fas fa-user"></i> My Profile</a></li>
-          <li><a href="<?= url('candidate/settings.php') ?>" class="sidebar__link"><i class="fas fa-cog"></i> Settings</a></li>
-        </ul>
-      </nav>
-      <div class="sidebar__footer">
-        <div class="sidebar__user">
-          <div class="sidebar__user-avatar"><img src="<?= url('candidate/avatar.php') ?>" alt="Profile"></div>
-          <div class="sidebar__user-info">
-            <span class="sidebar__user-name"><?= e($user['fullname'] ?? 'Candidate') ?></span>
-            <span class="sidebar__user-role">Candidate</span>
-          </div>
-        </div>
-        <a href="<?= url('auth/logout.php') ?>" class="sidebar__logout"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
-      </div>
-    </aside>
+    <?php require __DIR__ . '/sidebar.php'; ?>
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ===== MAIN ===== -->
     <main class="dashboard__main">
-      <header class="dash-header">
-        <div class="dash-header__left">
-          <button type="button" class="dash-header__toggle" id="sidebarToggle" aria-label="Show or hide menu" aria-controls="sidebar" aria-expanded="false"><i class="fas fa-bars"></i></button>
-          <div class="dash-header__search" id="dashSearch">
-            <i class="fas fa-search"></i>
-            <input type="text" class="dash-header__search-input" placeholder="Search notifications..." aria-label="Search notifications">
-          </div>
-        </div>
-        <div class="dash-header__right">
-          <button class="dash-header__icon-btn" id="themeToggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
-          <div class="notif-bell-wrap">
-            <button class="dash-header__icon-btn dash-header__notif-btn" id="notifHeaderBtn" aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
-              <i class="fas fa-bell"></i>
-              <span class="dash-header__notif-badge<?= $unreadCount > 0 ? '' : ' is-hidden' ?>" id="notifHeaderBadge"><?= $unreadCount > 99 ? '99+' : $unreadCount ?></span>
-            </button>
-            <!-- ===== NOTIFICATION DROPDOWN ===== -->
-            <div class="notif-dropdown" id="notifDropdown" aria-hidden="true">
-              <div class="notif-dropdown__header">
-                <span class="notif-dropdown__title">Notifications</span>
-                <span class="notif-dropdown__count" id="notifDropdownCount"><?= $unreadCount ?> unread</span>
-              </div>
-              <div class="notif-dropdown__list" id="notifDropdownList">
-                <?php if (empty($recent)): ?>
-                  <div class="notif-dropdown__empty"><i class="fas fa-bell-slash"></i> You are all caught up!</div>
-                <?php else: foreach ($recent as $n): ?>
-                  <?php
-                    $nCat    = CandidateNotification::normaliseCategory((string) $n['category']);
-                    $nUnread = (int) $n['is_read'] === 0;
-                    $nUrl    = url(CandidateNotification::destinationUrl(
-                        $n['module'] !== null && $n['module'] !== '' ? (string) $n['module'] : null,
-                        isset($n['record_id']) && $n['record_id'] !== null ? (int) $n['record_id'] : null
-                    ));
-                  ?>
-                  <a class="notif-item notif-dropdown__item<?= $nUnread ? ' notif-item--unread' : '' ?>"
-                     href="<?= e($nUrl) ?>" data-notif-id="<?= (int) $n['id'] ?>" data-notif-url="<?= e($nUrl) ?>">
-                    <div class="notif-item__icon notif-item__icon--<?= e($nCat) ?>"><i class="fas <?= e(CandidateNotification::categoryIcon($nCat)) ?>"></i></div>
-                    <div class="notif-item__content">
-                      <div class="notif-item__title"><?= e($n['title']) ?></div>
-                      <div class="notif-item__message"><?= e(strip_tags((string) $n['message'])) ?></div>
-                      <div class="notif-item__time"><?= e(time_ago((string) $n['created_at'])) ?></div>
-                    </div>
-                  </a>
-                <?php endforeach; endif; ?>
-              </div>
-              <div class="notif-dropdown__footer">
-                <button type="button" class="btn btn--ghost btn--sm" data-notif-mark-all><i class="fas fa-check-double"></i> Mark All Read</button>
-                <a href="<?= url('candidate/notifications.php') ?>" class="btn btn--primary btn--sm">View All Notifications</a>
-              </div>
-            </div>
-          </div>
-          <a href="<?= url('candidate/dashboard.php') ?>" class="dash-header__icon-btn" aria-label="Back to dashboard" title="Back to dashboard"><i class="fas fa-th-large"></i></a>
-          <div class="dash-header__user profile-menu" data-profile-menu>
-            <button type="button" class="dash-header__avatar-trigger" data-profile-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
-              <img src="<?= url('candidate/avatar.php') ?>" alt="Profile" class="dash-header__avatar">
-              <span class="profile-menu__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-            </button>
-            <div class="profile-menu__panel" data-profile-menu-panel aria-hidden="true">
-              <a href="<?= url('candidate/profile.php') ?>" class="profile-menu__item"><i class="fas fa-user"></i><span>Profile</span></a>
-              <a href="<?= url('candidate/settings.php') ?>" class="profile-menu__item"><i class="fas fa-cog"></i><span>Settings</span></a>
-              <div class="profile-menu__divider"></div>
-              <a href="<?= url('auth/logout.php') ?>" class="profile-menu__item profile-menu__item--logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
-            </div>
-          </div>
-        </div>
-      </header>
+      <?php require __DIR__ . '/navbar.php'; ?>
 
       <div class="dash-content">
 

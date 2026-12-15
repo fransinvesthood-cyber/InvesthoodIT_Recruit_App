@@ -24,6 +24,7 @@
         icon.classList.toggle('fa-moon', !dark);
         icon.classList.toggle('fa-sun', !!dark);
       }
+      button.setAttribute('data-theme-state', dark ? 'dark' : 'light');
       button.setAttribute('aria-pressed', String(!!dark));
       button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
       button.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
@@ -73,6 +74,12 @@
       sidebar.classList.toggle('is-collapsed', !open);
       if (overlay) overlay.classList.remove('is-visible');
       document.body.classList.remove('sidebar-drawer-open');
+      // Force a layout/scrollbar recalculation after the grid column transition.
+      document.documentElement.classList.toggle('candidate-sidebar-collapsed', !open);
+      requestAnimationFrame(function () {
+        window.dispatchEvent(new Event('resize'));
+        document.documentElement.style.setProperty('--candidate-scroll-refresh', String(Date.now()));
+      });
     }
     document.querySelectorAll('#sidebarToggle').forEach(function (button) {
       button.setAttribute('aria-expanded', String(!!open));
@@ -82,6 +89,7 @@
         icon.classList.toggle('fa-bars', !open);
         icon.classList.toggle('fa-indent', !!open);
       }
+      button.setAttribute('data-sidebar-state', open ? 'open' : 'closed');
     });
   }
   function closeSidebar() { setSidebar(false); }

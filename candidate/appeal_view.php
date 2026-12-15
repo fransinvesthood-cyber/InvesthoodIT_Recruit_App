@@ -100,7 +100,7 @@ $s = $conn->prepare("SELECT * FROM appeal_evidence WHERE appeal_id = ? ORDER BY 
 $s->bind_param('i', $appealId); $s->execute();
 $r = $s->get_result(); while ($x = $r->fetch_assoc()) $evidence[] = $x; $s->close();
 
-require __DIR__ . '/../assessor/_layout_start.php';
+require __DIR__ . '/_candidate_layout_start.php';
 ?>
 <style>
 .ap-detail{display:grid;grid-template-columns:1fr 340px;gap:18px}
@@ -215,4 +215,4 @@ require __DIR__ . '/../assessor/_layout_start.php';
     <?php endif; ?>
   </aside>
 </div>
-<?php require __DIR__ . '/../assessor/_layout_end.php'; ?>
+<?php require __DIR__ . '/_candidate_layout_end.php'; ?>

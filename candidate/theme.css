@@ -309,3 +309,110 @@ html[data-theme="dark"] .profile-menu__item i, body.dark-mode .profile-menu__ite
 html[data-theme="dark"] .profile-menu__item:hover, body.dark-mode .profile-menu__item:hover { background:#243650; color:#fff; }
 html[data-theme="dark"] .profile-menu__divider, body.dark-mode .profile-menu__divider { background:#33445e; }
 @media (max-width:600px) { .profile-menu__panel { right:0; width:min(210px, calc(100vw - 32px)); } }
+
+/* Shared candidate navigation component refinements */
+.dashboard-page .sidebar{z-index:1001}
+.dashboard-page .dash-header{position:relative;z-index:50}
+.dashboard-page .dash-header__title{font-size:1rem;font-weight:700;margin:0}
+.dashboard-page .dash-header__avatar{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.dashboard-page .profile-menu{position:relative}
+.dashboard-page .profile-menu__panel{display:none;position:absolute;right:0;top:calc(100% + 10px);z-index:1100;min-width:180px;padding:8px;border:1px solid var(--candidate-border,#dbe2ea);border-radius:12px;background:var(--candidate-surface,#fff);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.dashboard-page .profile-menu.is-open .profile-menu__panel{display:block}
+.dashboard-page .profile-menu__item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;color:inherit;text-decoration:none}
+.dashboard-page .profile-menu__item:hover{background:rgba(127,127,127,.12)}
+@media(max-width:700px){.dashboard-page .dash-header{padding-left:14px;padding-right:14px}.dashboard-page .dash-header__title{font-size:.95rem}}
+/* Shared navigation icon fallback: inline SVGs do not depend on icon fonts. */
+.sidebar__link .nav-icon,.sidebar__logout .nav-icon,.sidebar__close svg,.dash-header__toggle svg,.dash-header__icon-btn svg,.dash-header__avatar-trigger svg,.logo__icon svg{width:20px;height:20px;flex:0 0 20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sidebar__link{display:flex;align-items:center;gap:12px}.sidebar__link span{min-width:0}.dash-header__toggle,.dash-header__icon-btn{display:inline-flex;align-items:center;justify-content:center}.dash-header__avatar-trigger{display:flex;align-items:center;gap:8px}
+
+
+/* Assessment shared shell: navbar and controls follow the active candidate theme. */
+body.assessment-page .dash-header {
+  position:sticky !important; top:0; z-index:1050; width:100%;
+  box-sizing:border-box; display:flex; align-items:center; justify-content:space-between;
+  min-height:66px; padding:10px 18px;
+  background:var(--candidate-surface,#fff) !important;
+  color:var(--candidate-text,#172033) !important;
+  border-bottom:1px solid var(--candidate-border,#dce4ef) !important;
+}
+html[data-theme="dark"] body.assessment-page .dash-header {
+  background:#111d30 !important; color:#e7eef8 !important; border-color:#34445c !important;
+}
+body.assessment-page .dash-header__title { color:var(--candidate-text,#172033) !important; opacity:1 !important; }
+html[data-theme="dark"] body.assessment-page .dash-header__title { color:#e7eef8 !important; }
+body.assessment-page .dash-header__toggle,
+body.assessment-page .dash-header__icon-btn,
+body.assessment-page .dash-header__avatar-trigger {
+  color:var(--candidate-text,#172033) !important;
+  background:var(--candidate-surface-alt,#eef3f9) !important;
+  border-color:var(--candidate-border,#dce4ef) !important;
+}
+html[data-theme="dark"] body.assessment-page .dash-header__toggle,
+html[data-theme="dark"] body.assessment-page .dash-header__icon-btn,
+html[data-theme="dark"] body.assessment-page .dash-header__avatar-trigger {
+  color:#e7eef8 !important; background:#1d2c43 !important; border-color:#40516b !important;
+}
+body.assessment-page .dash-header svg { width:20px; height:20px; stroke:currentColor; fill:none; }
+
+
+/* Shared candidate navbar: single source used by candidate pages and assessment practice. */
+.candidate-navbar{position:sticky;top:0;z-index:1050;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:66px;padding:10px 22px;box-sizing:border-box;background:var(--candidate-surface,#fff);color:var(--candidate-text,#172033);border-bottom:1px solid var(--candidate-border,#dce4ef)}
+.candidate-navbar .dash-header__left,.candidate-navbar .dash-header__right{display:flex;align-items:center;gap:14px;min-width:0}
+.candidate-navbar .dash-header__title{margin:0;color:inherit;font-size:15px;font-weight:700;white-space:nowrap}
+.candidate-navbar .dash-header__toggle,.candidate-navbar .dash-header__icon-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border:1px solid var(--candidate-border,#dce4ef);border-radius:10px;background:var(--candidate-surface-alt,#eef3f9);color:var(--candidate-text,#172033);cursor:pointer}
+.candidate-navbar .dash-header__toggle:hover,.candidate-navbar .dash-header__icon-btn:hover{filter:brightness(.96)}
+.candidate-navbar .nav-icon{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.candidate-navbar .dash-header__avatar{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.candidate-navbar .dash-header__avatar-trigger{display:inline-flex;align-items:center;gap:8px;padding:3px;border:0;background:transparent;color:inherit;cursor:pointer}
+.candidate-navbar .profile-menu{position:relative}
+.candidate-navbar .profile-menu__panel{display:none;position:absolute;right:0;top:calc(100% + 10px);z-index:1200;min-width:180px;padding:8px;border:1px solid var(--candidate-border);border-radius:12px;background:var(--candidate-surface);color:var(--candidate-text);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.candidate-navbar .profile-menu.is-open .profile-menu__panel{display:block}
+.candidate-navbar .profile-menu__item{display:block;padding:10px;border-radius:8px;color:inherit;text-decoration:none}
+.candidate-navbar .profile-menu__item:hover{background:var(--candidate-surface-alt)}
+.candidate-navbar .profile-menu__divider{height:1px;background:var(--candidate-border);margin:5px 0}
+.candidate-navbar .theme-icon-sun{display:none}
+html[data-theme="dark"] .candidate-navbar .theme-icon-moon{display:none}
+html[data-theme="dark"] .candidate-navbar .theme-icon-sun{display:block}
+@media(max-width:700px){.candidate-navbar{padding:9px 14px}.candidate-navbar .dash-header__title{font-size:14px}}
+
+
+/* Dashboard scroll + sidebar collapse: document remains the vertical scroll owner. */
+html:has(body.dashboard-page) {
+  overflow-x: hidden !important;
+  overflow-y: scroll !important;
+  height: auto !important;
+  min-height: 100% !important;
+  scrollbar-gutter: stable;
+}
+body.dashboard-page {
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  position: relative !important;
+}
+body.dashboard-page > .dashboard {
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+body.dashboard-page > .dashboard > .dashboard__main {
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  min-width: 0 !important;
+}
+body.dashboard-page .dash-content,
+body.dashboard-page #dashContent {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  min-height: 0 !important;
+}
+@media (min-width: 901px) {
+  body.dashboard-page .dashboard { grid-template-columns: 260px minmax(0,1fr) !important; }
+  body.dashboard-page .dashboard.sidebar-collapsed { grid-template-columns: 0 minmax(0,1fr) !important; }
+  body.dashboard-page .dashboard__main { width: auto !important; }
+}

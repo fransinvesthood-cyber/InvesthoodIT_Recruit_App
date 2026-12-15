@@ -176,59 +176,10 @@ $flashes = render_flashes();
 <body class="dashboard-page course-page">
 
 <div class="dashboard">
-<aside class="sidebar" id="sidebar">
-<div class="sidebar__header">
-<a href="<?= url('index.php') ?>" class="logo"><span class="logo__icon"><i class="fas fa-code"></i></span><span class="logo__text">Investhood <span class="logo__accent">IT</span></span></a>
-<button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
-</div>
-<nav class="sidebar__nav">
-<div class="sidebar__section-label">Main</div>
-<ul class="sidebar__menu">
-<li><a href="<?= url('candidate/dashboard.php') ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-<li><a href="<?= url('candidate/opportunities.php') ?>" class="sidebar__link"><i class="fas fa-briefcase"></i> Opportunities</a></li>
-<li><a href="<?= url('candidate/applications.php') ?>" class="sidebar__link"><i class="fas fa-file-alt"></i> Applications</a></li>
-<li><a href="<?= url('candidate/learning.php') ?>" class="sidebar__link active" aria-current="page"><i class="fas fa-graduation-cap"></i> My Learning</a></li>
-<li><a href="<?= url('candidate/skills.php') ?>" class="sidebar__link"><i class="fas fa-star"></i> Skills</a></li>
-<li><a href="<?= url('candidate/certifications.php') ?>" class="sidebar__link"><i class="fas fa-certificate"></i> Certifications</a></li>
-<li><a href="<?= url('candidate/notifications.php') ?>" class="sidebar__link"><i class="fas fa-bell"></i> Notifications</a></li>
-<li><a href="<?= url('candidate/profile.php') ?>" class="sidebar__link"><i class="fas fa-user"></i> My Profile</a></li>
-<li><a href="<?= url('candidate/settings.php') ?>" class="sidebar__link"><i class="fas fa-cog"></i> Settings</a></li>
-</ul>
-</nav>
-<div class="sidebar__footer">
-<div class="sidebar__user">
-<div class="sidebar__user-avatar"><img src="<?= url('candidate/avatar.php') ?>" alt="Profile"></div>
-<div class="sidebar__user-info">
-<span class="sidebar__user-name"><?= e($user['fullname'] ?? 'Candidate') ?></span>
-<span class="sidebar__user-role">Candidate</span>
-</div>
-</div>
-<a href="<?= url('auth/logout.php') ?>" class="sidebar__logout"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
-</aside>
+<?php require __DIR__ . '/sidebar.php'; ?>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <main class="dashboard__main">
-<header class="dash-header" id="dashHeader">
-<div class="dash-header__left">
-<button type="button" class="dash-header__toggle" id="sidebarToggle" aria-label="Show or hide menu" aria-controls="sidebar" aria-expanded="false"><i class="fas fa-bars"></i></button>
-<div class="dash-header__search" id="dashSearch"><i class="fas fa-search"></i><input type="text" class="dash-header__search-input" placeholder="Search course content..." aria-label="Search course content"></div>
-</div>
-<div class="dash-header__right">
-<button class="dash-header__icon-btn" id="themeToggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
-<a href="<?= url('candidate/dashboard.php') ?>" class="dash-header__icon-btn" aria-label="Back to dashboard" title="Back to dashboard"><i class="fas fa-th-large"></i></a>
-<div class="dash-header__user profile-menu" data-profile-menu>
-            <button type="button" class="dash-header__avatar-trigger" data-profile-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
-              <img src="<?= url('candidate/avatar.php') ?>" alt="Profile" class="dash-header__avatar">
-              <span class="profile-menu__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-            </button>
-            <div class="profile-menu__panel" data-profile-menu-panel aria-hidden="true">
-              <a href="<?= url('candidate/profile.php') ?>" class="profile-menu__item"><i class="fas fa-user"></i><span>Profile</span></a>
-              <a href="<?= url('candidate/settings.php') ?>" class="profile-menu__item"><i class="fas fa-cog"></i><span>Settings</span></a>
-              <div class="profile-menu__divider"></div>
-              <a href="<?= url('auth/logout.php') ?>" class="profile-menu__item profile-menu__item--logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
-            </div>
-          </div>
-</div>
-</header>
+<?php require __DIR__ . '/navbar.php'; ?>
 <div class="dash-content">
 <section class="settings-hero">
 <div class="settings-hero__inner">

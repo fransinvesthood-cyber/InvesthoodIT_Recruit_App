@@ -253,7 +253,7 @@ $flashes = render_flashes();
   <link rel="stylesheet" href="<?= url('css/styles.css') ?>">
   <link rel="stylesheet" href="<?= url('css/opportunities.css') ?>">
   <link rel="stylesheet" href="<?= url('css/candidate_offers.css') ?>">
-  <link rel="stylesheet" href="<?= url('css/candidate_notifications.css') ?>?v=20261117-deliverable-links">
+  <link rel="stylesheet" href="<?= url('css/candidate_notifications.css') ?>">
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
   <script>window.APP_URL = <?= json_encode(APP_URL) ?>;</script>
   <link rel="stylesheet" href="<?= url('candidate/theme.css') ?>?v=20261112-profilemenu1">
@@ -266,57 +266,7 @@ $flashes = render_flashes();
   <div class="dashboard">
 
     <!-- ===== SIDEBAR ===== -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__header">
-        <a href="<?= url('index.php') ?>" class="logo">
-          <span class="logo__icon"><i class="fas fa-code"></i></span>
-          <span class="logo__text">Investhood <span class="logo__accent">IT</span></span>
-        </a>
-        <button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-
-      <nav class="sidebar__nav">
-        <div class="sidebar__section-label">Main</div>
-        <ul class="sidebar__menu">
-          <li><a href="#dashboard-welcome" class="sidebar__link active" data-section="welcome"><i class="fas fa-th-large"></i> Dashboard</a></li>
-          <li><a href="#dashboard-opportunities" class="sidebar__link" data-section="opportunities"><i class="fas fa-briefcase"></i> Opportunities</a></li>
-          <li><a href="#dashboard-applications" class="sidebar__link" data-section="applications"><i class="fas fa-file-alt"></i> Applications</a></li>
-          <li><a href="#dashboard-talent" class="sidebar__link" data-section="talent"><i class="fas fa-users"></i> Talent Profile</a></li>
-          <li><a href="#dashboard-programmes" class="sidebar__link" data-section="programmes"><i class="fas fa-graduation-cap"></i> Programmes</a></li>
-          <li><a href="#dashboard-placements" class="sidebar__link" data-section="placements"><i class="fas fa-briefcase"></i> Placements</a></li>
-          <li><a href="#dashboard-learning" class="sidebar__link" data-section="learning"><i class="fas fa-book-open"></i> Learning & Skills</a></li>
-          <li><a href="<?= url('candidate/deliverables.php') ?>" class="sidebar__link"><i class="fas fa-list-check"></i> Deliverables</a></li>
-          <li><a href="#dashboard-interviews" class="sidebar__link" data-section="interviews"><i class="fas fa-calendar-check"></i> Interviews</a></li>
-          <li><a href="#dashboard-offers" class="sidebar__link" data-section="offers"><i class="fas fa-envelope-open-text"></i> Offers</a></li>
-<li><a href="#dashboard-notifications" class="sidebar__link" data-section="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
-          <li><a href="<?= url('communications/announcements.php') ?>" class="sidebar__link"><i class="fas fa-bullhorn"></i> Announcements</a></li>
-<li><a href="#dashboard-analytics" class="sidebar__link" data-section="analytics"><i class="fas fa-chart-line"></i> Analytics</a></li>
-        </ul>
-
-        <div class="sidebar__section-label">Quick Actions</div>
-        <ul class="sidebar__menu">
-          <li><a href="#dashboard-quick-actions" class="sidebar__link" data-section="quick-actions"><i class="fas fa-bolt"></i> Quick Actions</a></li>
-          <li><a href="#dashboard-completeness" class="sidebar__link" data-section="completeness"><i class="fas fa-check-circle"></i> Profile Completion</a></li>
-        </ul>
-      </nav>
-
-      <div class="sidebar__footer">
-<div class="sidebar__user">
-        <div class="sidebar__user-avatar">
-            <img src="<?= $avatar ?>" alt="Profile">
-          </div>
-          <div class="sidebar__user-info">
-            <span class="sidebar__user-name"><?= e($user['fullname'] ?? 'Candidate') ?></span>
-            <span class="sidebar__user-role"><?= e($user['role_name'] ?? 'Candidate') ?></span>
-          </div>
-        </div>
-<a href="<?= url('auth/logout.php') ?>" class="sidebar__logout" id="sidebarLogoutBtn" onclick="event.preventDefault(); var m=document.getElementById('logoutModal'); if(m){m.classList.add('active'); m.setAttribute('aria-hidden','false');}">
-          <i class="fas fa-sign-out-alt"></i> Sign Out
-        </a>
-      </div>
-    </aside>
+    <?php require __DIR__ . '/sidebar.php'; ?>
 
     <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -325,74 +275,7 @@ $flashes = render_flashes();
     <main class="dashboard__main">
 
       <!-- ===== DASHBOARD HEADER ===== -->
-      <header class="dash-header" id="dashHeader">
-        <div class="dash-header__left">
-          <button type="button" class="dash-header__toggle" id="sidebarToggle" aria-label="Show or hide menu" aria-controls="sidebar" aria-expanded="false">
-            <i class="fas fa-bars"></i>
-          </button>
-          <div class="dash-header__search" id="dashSearch">
-            <i class="fas fa-search"></i>
-            <input type="text" class="dash-header__search-input" placeholder="Search opportunities, programmes, skills..." aria-label="Search dashboard">
-          </div>
-        </div>
-        <div class="dash-header__right">
-          <button class="dash-header__icon-btn" id="themeToggle" aria-label="Toggle dark mode">
-            <i class="fas fa-moon"></i>
-          </button>
-          <div class="notif-bell-wrap">
-            <button class="dash-header__icon-btn dash-header__notif-btn" id="notifHeaderBtn" aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
-              <i class="fas fa-bell"></i>
-              <span class="dash-header__notif-badge<?= $notifUnread > 0 ? '' : ' is-hidden' ?>" id="notifHeaderBadge"><?= $notifUnread > 99 ? '99+' : $notifUnread ?></span>
-            </button>
-            <!-- ===== NOTIFICATION DROPDOWN ===== -->
-            <div class="notif-dropdown" id="notifDropdown" aria-hidden="true">
-              <div class="notif-dropdown__header">
-                <span class="notif-dropdown__title">Notifications</span>
-                <span class="notif-dropdown__count" id="notifDropdownCount"><?= $notifUnread ?> unread</span>
-              </div>
-              <div class="notif-dropdown__list" id="notifDropdownList">
-                <?php if (empty($notifRecent)): ?>
-                  <div class="notif-dropdown__empty"><i class="fas fa-bell-slash"></i> You are all caught up!</div>
-                <?php else: foreach ($notifRecent as $n): ?>
-                  <?php
-                    $nCat    = CandidateNotification::normaliseCategory((string) $n['category']);
-                    $nUnread = (int) $n['is_read'] === 0;
-                    $nUrl    = url(CandidateNotification::destinationUrl(
-                        $n['module'] !== null && $n['module'] !== '' ? (string) $n['module'] : null,
-                        isset($n['record_id']) && $n['record_id'] !== null ? (int) $n['record_id'] : null
-                    ));
-                  ?>
-                  <a class="notif-item notif-dropdown__item<?= $nUnread ? ' notif-item--unread' : '' ?>"
-                     href="<?= e($nUrl) ?>" data-notif-id="<?= (int) $n['id'] ?>" data-notif-url="<?= e($nUrl) ?>">
-                    <div class="notif-item__icon notif-item__icon--<?= e($nCat) ?>"><i class="fas <?= e(CandidateNotification::categoryIcon($nCat)) ?>"></i></div>
-                    <div class="notif-item__content">
-                      <div class="notif-item__title"><?= e($n['title']) ?></div>
-                      <div class="notif-item__message"><?= e($n['message']) ?></div>
-                      <div class="notif-item__time"><?= e(time_ago((string) $n['created_at'])) ?></div>
-                    </div>
-                  </a>
-                <?php endforeach; endif; ?>
-              </div>
-              <div class="notif-dropdown__footer">
-                <button type="button" class="btn btn--ghost btn--sm" data-notif-mark-all><i class="fas fa-check-double"></i> Mark All Read</button>
-                <a href="<?= url('candidate/notifications.php') ?>" class="btn btn--primary btn--sm">View All Notifications</a>
-              </div>
-            </div>
-          </div>
-<div class="dash-header__user profile-menu" data-profile-menu>
-            <button type="button" class="dash-header__avatar-trigger" data-profile-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
-              <img src="<?= $avatar ?>" alt="Profile" class="dash-header__avatar">
-              <span class="profile-menu__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-            </button>
-            <div class="profile-menu__panel" data-profile-menu-panel aria-hidden="true">
-              <a href="<?= url('candidate/profile.php') ?>" class="profile-menu__item"><i class="fas fa-user"></i><span>Profile</span></a>
-              <a href="<?= url('candidate/settings.php') ?>" class="profile-menu__item"><i class="fas fa-cog"></i><span>Settings</span></a>
-              <div class="profile-menu__divider"></div>
-              <a href="<?= url('auth/logout.php') ?>" class="profile-menu__item profile-menu__item--logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
-            </div>
-          </div>
-        </div>
-      </header>
+      <?php require __DIR__ . '/navbar.php'; ?>
 
       <!-- ===== DASHBOARD CONTENT ===== -->
       <div class="dash-content" id="dashContent">
@@ -1348,14 +1231,13 @@ $flashes = render_flashes();
                 <button class="notif-centre__filter" data-filter="interview">Interviews</button>
                 <button class="notif-centre__filter" data-filter="offer">Offers</button>
                 <button class="notif-centre__filter" data-filter="placement">Placements</button>
-                <button class="notif-centre__filter" data-filter="deliverables">Deliverables</button>
                 <button class="notif-centre__filter" data-filter="account">Account</button>
               </div>
               <button class="btn btn--ghost btn--sm" id="markAllRead" data-notif-mark-all><i class="fas fa-check-double"></i> Mark All Read</button>
             </div>
             <div class="notif-centre__list" id="notifList">
               <?php if (empty($notifCentre['records'])): ?>
-                <div class="notif-dropdown__empty" id="notifCentreEmpty"><i class="fas fa-bell-slash"></i> You are all caught up! New notifications about your applications, interviews, offers, placements and deliverables will appear here.</div>
+                <div class="notif-dropdown__empty" id="notifCentreEmpty"><i class="fas fa-bell-slash"></i> You are all caught up! New notifications about your applications, interviews, offers and placements will appear here.</div>
               <?php else: foreach ($notifCentre['records'] as $n): ?>
                 <?php
                   $nCat    = CandidateNotification::normaliseCategory((string) $n['category']);
@@ -1369,17 +1251,15 @@ $flashes = render_flashes();
                      data-notif-id="<?= (int) $n['id'] ?>"
                      data-category="<?= e($nCat) ?>"
                      data-notif-url="<?= e($nUrl) ?>">
-                  <a class="notif-centre__link" href="<?= e($nUrl) ?>" data-notif-open>
-                    <div class="notif-item__icon notif-item__icon--<?= e($nCat) ?>"><i class="fas <?= e(CandidateNotification::categoryIcon($nCat)) ?>"></i></div>
-                    <div class="notif-item__content">
-                      <div class="notif-item__head">
-                        <span class="notif-item__title"><?= e($n['title']) ?></span>
-                        <?php if ($nUnread): ?><span class="notif-item__unread-dot" title="Unread"></span><?php endif; ?>
-                      </div>
-                      <div class="notif-item__message"><?= e($n['message']) ?></div>
-                      <div class="notif-item__time"><?= e(time_ago((string) $n['created_at'])) ?></div>
+                  <div class="notif-item__icon notif-item__icon--<?= e($nCat) ?>"><i class="fas <?= e(CandidateNotification::categoryIcon($nCat)) ?>"></i></div>
+                  <div class="notif-item__content">
+                    <div class="notif-item__head">
+                      <a class="notif-item__title" href="<?= e($nUrl) ?>" data-notif-open><?= e($n['title']) ?></a>
+                      <?php if ($nUnread): ?><span class="notif-item__unread-dot" title="Unread"></span><?php endif; ?>
                     </div>
-                  </a>
+                    <div class="notif-item__message"><?= e($n['message']) ?></div>
+                    <div class="notif-item__time"><?= e(time_ago((string) $n['created_at'])) ?></div>
+                  </div>
                   <div class="notif-item__actions">
                     <?php if ($nUnread): ?>
                       <button type="button" class="notif-item__mark-read" data-notif-mark-read title="Mark as read" aria-label="Mark as read"><i class="fas fa-check"></i></button>
@@ -1464,6 +1344,10 @@ $flashes = render_flashes();
             <a href="<?= url('candidate/applications.php') ?>" class="quick-action-card">
               <div class="quick-action-card__icon quick-action-card__icon--red"><i class="fas fa-file-alt"></i></div>
               <span>View Applications</span>
+            </a>
+            <a href="<?= url('candidate/assessment_practice.php') ?>" class="quick-action-card">
+              <div class="quick-action-card__icon quick-action-card__icon--purple"><i class="fas fa-brain"></i></div>
+              <span>Assessment Practice</span>
             </a>
             <a href="#" class="quick-action-card">
               <div class="quick-action-card__icon quick-action-card__icon--indigo"><i class="fas fa-download"></i></div>

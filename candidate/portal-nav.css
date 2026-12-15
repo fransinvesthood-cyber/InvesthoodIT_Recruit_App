@@ -1,0 +1,8 @@
+/* Canonical portal navigation shared across candidate pages. */
+.sidebar__nav .portal-nav-label{margin-top:0;padding-top:12px;border-top:0}
+.sidebar__nav .portal-nav-menu{margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--candidate-border,rgba(148,163,184,.22))}
+.sidebar__nav .portal-nav-link{display:flex;align-items:center;gap:12px;min-height:42px}
+.sidebar__nav .portal-nav-icon{display:inline-block;flex:0 0 19px;width:19px;height:19px;min-width:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.sidebar__nav .portal-nav-link:hover .portal-nav-icon,.sidebar__nav .portal-nav-link.active .portal-nav-icon{opacity:1}
+.sidebar__nav .portal-nav-link.active{font-weight:700}
+html[data-theme="dark"] .sidebar__nav .portal-nav-menu{border-bottom-color:#334155}

@@ -4,8 +4,21 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 require_role('candidate');
 
 $candidateId = (int) current_user_id();
-$interviewId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
-if ($interviewId < 1) { http_response_code(400); exit('Invalid interview reference.'); }
+// Accept the canonical `id` parameter and common legacy aliases. Read from
+// $_GET directly because filter_input() can return null in some routed/test
+// environments even when the query string has already been populated.
+$rawInterviewId = $_GET['id'] ?? $_GET['interview_id'] ?? $_GET['interviewId'] ?? null;
+$interviewId = (is_scalar($rawInterviewId) && preg_match('/^[0-9]+$/', (string) $rawInterviewId))
+    ? (int) $rawInterviewId
+    : 0;
+
+// The preparation workspace is interview-specific. If it is opened from a
+// generic navigation link (without an ID), send the candidate to the list
+// where they can select the correct interview instead of showing a dead end.
+if ($interviewId < 1) {
+    header('Location: ' . url('candidate/interviews.php?preparation=select'));
+    exit;
+}
 
 $interview = Database::fetchOne(
     "SELECT i.id, i.interview_date, i.start_time, i.end_time, i.interview_type,
@@ -132,17 +145,12 @@ $user = current_user();
 <link rel="stylesheet" href="<?= e(url('css/candidate_interview_preparation.css')) ?>?v=20261204">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
 </head><body class="dashboard-page">
+<?php $currentPage = 'interview_preparation'; $pageTitle = 'Interview Preparation'; ?>
 <div class="dashboard">
-<aside class="sidebar" id="sidebar"><div class="sidebar__header"><a href="<?= e(url('candidate/dashboard.php')) ?>" class="logo"><span class="logo__icon"><i class="fas fa-code"></i></span><span class="logo__text">Investhood <span class="logo__accent">IT</span></span></a><button class="sidebar__close" id="sidebarClose" aria-label="Close menu"><i class="fas fa-times"></i></button></div>
-<nav class="sidebar__nav"><div class="sidebar__section-label">Main</div><ul class="sidebar__menu">
-<li><a href="<?= e(url('candidate/dashboard.php')) ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-<li><a href="<?= e(url('candidate/opportunities.php')) ?>" class="sidebar__link"><i class="fas fa-briefcase"></i> Opportunities</a></li>
-<li><a href="<?= e(url('candidate/applications.php')) ?>" class="sidebar__link"><i class="fas fa-file-alt"></i> Applications</a></li>
-<li><a href="<?= e(url('candidate/interviews.php')) ?>" class="sidebar__link active"><i class="fas fa-calendar-check"></i> Interviews</a></li>
-<li><a href="<?= e(url('candidate/profile.php')) ?>" class="sidebar__link"><i class="fas fa-user"></i> My Profile</a></li></ul></nav>
-<div class="sidebar__footer"><div class="sidebar__user"><div class="sidebar__user-info"><span class="sidebar__user-name"><?= e($user['fullname'] ?? 'Candidate') ?></span><span class="sidebar__user-role">Candidate</span></div></div><a href="<?= e(url('auth/logout.php')) ?>" class="sidebar__logout"><i class="fas fa-sign-out-alt"></i> Sign Out</a></div></aside>
+<?php require __DIR__ . '/sidebar.php'; ?>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
-<main class="dashboard__main"><header class="dash-header"><div class="dash-header__left"><button class="dash-header__toggle" id="sidebarToggle" aria-label="Toggle menu"><i class="fas fa-bars"></i></button><a href="<?= e(url('candidate/interviews.php')) ?>" class="prep-back"><i class="fas fa-arrow-left"></i> My Interviews</a></div></header>
+<main class="dashboard__main"><?php require __DIR__ . '/navbar.php'; ?>
+<div class="dash-content prep-content"><p class="prep-back-row"><a href="<?= e(url('candidate/interviews.php')) ?>" class="prep-back"><i class="fas fa-arrow-left"></i> My Interviews</a></p>
 <div class="dash-content prep-content">
 <section class="prep-hero"><div><span class="prep-eyebrow"><i class="fas fa-graduation-cap"></i> CANDIDATE DEVELOPMENT</span><h1>Interview Preparation</h1><p>Organise your preparation, practise your key messages and check your confidence before interview day.</p></div><div class="prep-hero-icon"><i class="fas fa-clipboard-check"></i></div></section>
 <?php if ($notice): ?><div class="prep-alert success"><i class="fas fa-check-circle"></i><?= e($notice) ?></div><?php endif; ?><?php if ($error): ?><div class="prep-alert error"><i class="fas fa-exclamation-circle"></i><?= e($error) ?></div><?php endif; ?>
@@ -158,6 +166,4 @@ $user = current_user();
 <section class="prep-panel"><span class="prep-label">PREPARATION NOTES</span><h2>My key messages and notes</h2><p class="prep-muted">Capture your introduction, achievements, examples and questions to ask.</p><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="save_notes"><label class="prep-field-label" for="prep-notes">Preparation notes</label><textarea id="prep-notes" name="preparation_notes" rows="6" maxlength="10000" placeholder="What should the interviewer remember about you?" <?= !$isUpcoming ? 'readonly' : '' ?>><?= e($prep['preparation_notes'] ?? '') ?></textarea><label class="prep-field-label" for="key-messages">Key examples and questions</label><textarea id="key-messages" name="key_messages" rows="5" maxlength="10000" placeholder="List achievements, STAR examples and questions..." <?= !$isUpcoming ? 'readonly' : '' ?>><?= e($prep['key_messages'] ?? '') ?></textarea><?php if ($isUpcoming): ?><button class="prep-btn" type="submit"><i class="fas fa-save"></i> Save preparation notes</button><?php endif; ?></form></section></div>
 <section class="prep-panel prep-resources"><span class="prep-label">LEARNING RESOURCES</span><h2>Interview preparation resources</h2><div class="prep-resource-grid"><?php foreach ($resourceLinks as $resource): ?><a href="<?= e($resource['url']) ?>" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i><span><?= e($resource['label']) ?></span></a><?php endforeach; ?></div></section>
 </div></main></div>
-<script>
-(function(){const s=document.getElementById('sidebar'),o=document.getElementById('sidebarOverlay'),t=document.getElementById('sidebarToggle'),c=document.getElementById('sidebarClose');function close(){s&&s.classList.remove('open');o&&o.classList.remove('open');document.body.style.overflow='';}if(t)t.addEventListener('click',()=>{s&&s.classList.add('open');o&&o.classList.add('open');document.body.style.overflow='hidden';});if(c)c.addEventListener('click',close);if(o)o.addEventListener('click',close);})();
-</script></body></html>
+<script src="<?= e(url('candidate/theme.js')) ?>?v=20261215-navfix" defer></script></body></html>

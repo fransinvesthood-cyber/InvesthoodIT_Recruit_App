@@ -39,7 +39,7 @@ foreach ($stats['assignments'] as $a) {
 /* Certifications page layout: keep content clear of the fixed candidate sidebar. */
 .certifications-page .dashboard { min-height:100vh; }
 .certifications-page .dash-content {
-  display:block; min-width:0; width:calc(100% - 260px); margin-left:260px;
+  display:block; min-width:0; width:100%; margin-left:0;
   padding:0 2rem 3rem; box-sizing:border-box;
 }
 .certifications-page .dash-content > .container {
@@ -95,43 +95,21 @@ body[data-theme="dark"].certifications-page .certifications-timeline__meta { col
   .certifications-page .page-header { margin:0 -1rem 1.25rem; padding:1.4rem 1rem; }
   .certifications-page .progress-card__stats { grid-template-columns:1fr; }
 }
+.certifications-page .dashboard__main{min-width:0;width:calc(100% - 260px);margin-left:260px}
+.certifications-page .dash-content{width:100%;margin:0;padding:0 2rem 3rem}
+@media(max-width:900px){.certifications-page .dashboard__main{width:100%;margin-left:0}.certifications-page .dash-content{padding:0 1rem 2rem}}
+body[data-theme="dark"].certifications-page .progress-card,body[data-theme="dark"].certifications-page .cert-card,body[data-theme="dark"].certifications-page .certifications-section__card,body[data-theme="dark"].certifications-page .skills-section__card{background:#111c2e!important;border-color:#2b3b53!important;color:#e5edf8!important}
+body[data-theme="dark"].certifications-page .progress-stat{background:#17263c!important;border-color:#33445d!important;color:#e5edf8!important}
 </style>
 </head>
 <body class="dashboard-page certifications-page">
+<?php $currentPage = 'certifications'; $pageTitle = 'Certifications & Achievements'; ?>
 <div class="dashboard">
-<aside class="sidebar" id="sidebar">
-<div class="sidebar__header">
-<a href="<?= url('index.php') ?>" class="logo"><span class="logo__icon"><i class="fas fa-code"></i></span><span class="logo__text">Investhood <span class="logo__accent">IT</span></span></a>
-<button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
-</div>
-<nav class="sidebar__nav">
-<div class="sidebar__section-label">Main</div>
-<ul class="sidebar__menu">
-<li><a href="<?= url('candidate/dashboard.php') ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-<li><a href="<?= url('candidate/opportunities.php') ?>" class="sidebar__link"><i class="fas fa-briefcase"></i> Opportunities</a></li>
-<li><a href="<?= url('candidate/applications.php') ?>" class="sidebar__link"><i class="fas fa-file-alt"></i> Applications</a></li>
-<li><a href="<?= url('candidate/learning.php') ?>" class="sidebar__link"><i class="fas fa-graduation-cap"></i> My Learning</a></li>
-<li><a href="<?= url('candidate/skills.php') ?>" class="sidebar__link"><i class="fas fa-star"></i> Skills</a></li>
-<li><a href="<?= url('candidate/certifications.php') ?>" class="sidebar__link active"><i class="fas fa-certificate"></i> Certifications</a></li>
-<li><a href="<?= url('candidate/notifications.php') ?>" class="sidebar__link"><i class="fas fa-bell"></i> Notifications</a></li>
-<li><a href="<?= url('candidate/profile.php') ?>" class="sidebar__link"><i class="fas fa-user"></i> My Profile</a></li>
-<li><a href="<?= url('candidate/settings.php') ?>" class="sidebar__link"><i class="fas fa-cog"></i> Settings</a></li>
-</ul>
-</nav>
-<div class="sidebar__footer">
-<div class="sidebar__user">
-<div class="sidebar__user-avatar"><img src="<?= url('candidate/avatar.php') ?>" alt="Profile"></div>
-<div class="sidebar__user-info">
-<span class="sidebar__user-name"><?= e($user['fullname'] ?? 'Candidate') ?></span>
-<span class="sidebar__user-role">Candidate</span>
-</div>
-</div>
-<a href="<?= url('auth/logout.php') ?>" class="sidebar__logout"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
-</div>
-</aside>
+<?php require __DIR__ . '/sidebar.php'; ?>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
-<button type="button" class="dash-header__toggle candidate-sidebar-trigger" id="sidebarToggle" aria-label="Show or hide menu" aria-controls="sidebar" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
-<main class="dash-content">
+<main class="dashboard__main">
+<?php require __DIR__ . '/navbar.php'; ?>
+<div class="dash-content">
 <header class="page-header">
 <div class="container">
 <h1 class="page-header__title">Certifications &amp; Achievements</h1>
@@ -214,5 +192,3 @@ body[data-theme="dark"].certifications-page .certifications-timeline__meta { col
   <script src="<?= url('candidate/theme.js') ?>?v=20261112-profilemenu1" defer></script>
 </body>
 </html>
-
-</section>

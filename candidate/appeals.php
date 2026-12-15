@@ -90,7 +90,7 @@ $rs = $conn->query(
 );
 if ($rs) while ($x = $rs->fetch_assoc()) $appeals[] = $x;
 
-require __DIR__ . '/../assessor/_layout_start.php';
+require __DIR__ . '/_candidate_layout_start.php';
 ?>
 <style>
 .ap-list{display:flex;flex-direction:column;gap:12px}
@@ -196,4 +196,4 @@ document.querySelectorAll('.ap-tab').forEach(t => t.addEventListener('click', ()
   document.querySelectorAll('.ap-panel').forEach(p => p.style.display = (p.id === 'panel-' + t.dataset.tab) ? '' : 'none');
 }));
 </script>
-<?php require __DIR__ . '/../assessor/_layout_end.php'; ?>
+<?php require __DIR__ . '/_candidate_layout_end.php'; ?>

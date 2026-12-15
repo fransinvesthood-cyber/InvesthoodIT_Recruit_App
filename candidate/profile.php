@@ -79,84 +79,14 @@ $careerInterests = array_filter(array_map('trim', explode(',', (string)($profile
   <div class="dashboard">
 
     <!-- ===== SIDEBAR ===== -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__header">
-        <a href="<?= url('index.php') ?>" class="logo">
-          <span class="logo__icon"><i class="fas fa-code"></i></span>
-          <span class="logo__text">Investhood <span class="logo__accent">IT</span></span>
-        </a>
-        <button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-
-      <nav class="sidebar__nav">
-        <div class="sidebar__section-label">Main</div>
-        <ul class="sidebar__menu">
-          <li><a href="<?= url('candidate/dashboard.php') ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-          <li><a href="#profile-overview" class="sidebar__link"><i class="fas fa-user"></i> Overview</a></li>
-          <li><a href="#profile-summary" class="sidebar__link"><i class="fas fa-align-left"></i> Professional Summary</a></li>
-          <li><a href="#profile-skills" class="sidebar__link"><i class="fas fa-code"></i> Skills</a></li>
-          <li><a href="#profile-qualifications" class="sidebar__link"><i class="fas fa-graduation-cap"></i> Qualifications</a></li>
-          <li><a href="#profile-experience" class="sidebar__link"><i class="fas fa-history"></i> Work Experience</a></li>
-          <li><a href="#profile-documents" class="sidebar__link"><i class="fas fa-file-alt"></i> Documents</a></li>
-          <li><a href="#profile-availability" class="sidebar__link"><i class="fas fa-clock"></i> Availability</a></li>
-          <li><a href="#profile-linkedin" class="sidebar__link"><i class="fab fa-linkedin"></i> LinkedIn Profile</a></li>
-          <li><a href="#profile-consent" class="sidebar__link"><i class="fas fa-shield-alt"></i> Privacy & Consent</a></li>
-        </ul>
-
-        <div class="sidebar__section-label">Professional</div>
-        <ul class="sidebar__menu">
-          <li><a href="#profile-completion" class="sidebar__link"><i class="fas fa-check-circle"></i> Profile Completion</a></li>
-          <li><a href="#profile-account" class="sidebar__link"><i class="fas fa-cog"></i> Account Information</a></li>
-        </ul>
-      </nav>
-
-      <div class="sidebar__footer">
-        <div class="sidebar__user">
-          <div class="sidebar__user-avatar">
-            <img src="<?= url('candidate/avatar.php') ?>" alt="Profile">
-          </div>
-          <div class="sidebar__user-info">
-            <span class="sidebar__user-name"><?= e($fullName ?: ($user['username'] ?? 'Candidate')) ?></span>
-            <span class="sidebar__user-role"><?= e($temp['role_name'] ?? 'Candidate') ?></span>
-          </div>
-        </div>
-        <a href="<?= url('auth/logout.php') ?>" class="sidebar__logout">
-          <i class="fas fa-sign-out-alt"></i> Sign Out
-        </a>
-      </div>
-    </aside>
+    <?php require __DIR__ . '/sidebar.php'; ?>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- ===== MAIN CONTENT ===== -->
     <main class="dashboard__main">
 
-      <header class="dash-header" id="dashHeader">
-        <div class="dash-header__left">
-          <button type="button" class="dash-header__toggle" id="sidebarToggle" aria-label="Show or hide menu" aria-controls="sidebar" aria-expanded="false">
-            <i class="fas fa-bars"></i>
-          </button>
-        </div>
-        <div class="dash-header__right">
-          <button class="dash-header__icon-btn" id="themeToggle" aria-label="Toggle dark mode">
-            <i class="fas fa-moon"></i>
-          </button>
-          <div class="dash-header__user profile-menu" data-profile-menu>
-            <button type="button" class="dash-header__avatar-trigger" data-profile-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
-              <img src="<?= url('candidate/avatar.php') ?>" alt="Profile" class="dash-header__avatar">
-              <span class="profile-menu__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-            </button>
-            <div class="profile-menu__panel" data-profile-menu-panel aria-hidden="true">
-              <a href="<?= url('candidate/profile.php') ?>" class="profile-menu__item"><i class="fas fa-user"></i><span>Profile</span></a>
-              <a href="<?= url('candidate/settings.php') ?>" class="profile-menu__item"><i class="fas fa-cog"></i><span>Settings</span></a>
-              <div class="profile-menu__divider"></div>
-              <a href="<?= url('auth/logout.php') ?>" class="profile-menu__item profile-menu__item--logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
-            </div>
-          </div>
-        </div>
-      </header>
+      <?php require __DIR__ . '/navbar.php'; ?>
 
       <div class="dash-content profile-layout" id="dashContent">
 

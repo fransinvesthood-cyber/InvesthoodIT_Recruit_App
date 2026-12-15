@@ -17,29 +17,10 @@
   <link rel="stylesheet" href="<?= url('candidate/theme.css') ?>?v=20261112-profilemenu1">
 </head>
 <body class="dashboard-page applications-page candidate-offers-page">
-  <div class="dashboard">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar__header">
-        <a href="<?= url('candidate/dashboard.php') ?>" class="logo">
-          <span class="logo__icon"><i class="fas fa-code"></i></span>
-          <span class="logo__text">Investhood <span class="logo__accent">IT</span></span>
-        </a>
-        <button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
-      </div>
-      <nav class="sidebar__nav">
-        <div class="sidebar__section-label">Main</div>
-        <ul class="sidebar__menu">
-          <li><a href="<?= url('candidate/dashboard.php') ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-          <li><a href="<?= url('candidate/opportunities.php') ?>" class="sidebar__link"><i class="fas fa-briefcase"></i> Opportunities</a></li>
-          <li><a href="<?= url('candidate/applications.php') ?>" class="sidebar__link"><i class="fas fa-file-alt"></i> Applications</a></li>
-          <li><a href="<?= url('candidate/interviews.php') ?>" class="sidebar__link"><i class="fas fa-calendar-check"></i> Interviews</a></li>
-          <li><a href="<?= url('candidate/offers.php') ?>" class="sidebar__link active"><i class="fas fa-envelope-open-text"></i> Offers</a></li>
-          <li><a href="<?= url('candidate/profile.php') ?>" class="sidebar__link"><i class="fas fa-user"></i> My Profile</a></li>
-          <li><a href="<?= url('candidate/settings.php') ?>" class="sidebar__link"><i class="fas fa-cog"></i> Settings</a></li>
-        </ul>
-      </nav>
-    </aside>
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <?php $currentPage = 'offers'; $pageTitle = 'Offers'; ?>
+<div class="dashboard">
+<?php require __DIR__ . '/sidebar.php'; ?>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
     <main class="dashboard__main">
       <header class="dash-header">
         <div class="dash-header__left">

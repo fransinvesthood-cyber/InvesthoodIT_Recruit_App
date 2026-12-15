@@ -57,59 +57,11 @@ if ($readonly) {
 </head>
     <body class="dashboard-page application-form-page">
       <div class="dashboard">
-        <aside class="sidebar" id="sidebar">
-          <div class="sidebar__header">
-            <a href="<?= url('index.php') ?>" class="logo">
-              <span class="logo__icon"><i class="fas fa-code"></i></span>
-              <span class="logo__text">Investhood <span class="logo__accent">IT</span></span>
-            </a>
-            <button class="sidebar__close" id="sidebarClose" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
-          </div>
-          <nav class="sidebar__nav">
-            <div class="sidebar__section-label">Main</div>
-            <ul class="sidebar__menu">
-              <li><a href="<?= url('candidate/dashboard.php') ?>" class="sidebar__link"><i class="fas fa-th-large"></i> Dashboard</a></li>
-              <li><a href="<?= url('candidate/opportunities.php') ?>" class="sidebar__link"><i class="fas fa-briefcase"></i> Opportunities</a></li>
-              <li><a href="<?= url('candidate/applications.php') ?>" class="sidebar__link active"><i class="fas fa-file-alt"></i> Applications</a></li>
-              <li><a href="<?= url('candidate/profile.php') ?>" class="sidebar__link"><i class="fas fa-user"></i> My Profile</a></li>
-              <li><a href="<?= url('candidate/settings.php') ?>" class="sidebar__link"><i class="fas fa-cog"></i> Settings</a></li>
-            </ul>
-          </nav>
-          <div class="sidebar__footer">
-            <div class="sidebar__user">
-              <div class="sidebar__user-avatar"><img src="<?= url('candidate/avatar.php') ?>" alt="Profile"></div>
-              <div class="sidebar__user-info">
-                <span class="sidebar__user-name"><?= e($user['fullname'] ?? 'Candidate') ?></span>
-                <span class="sidebar__user-role">Candidate</span>
-              </div>
-            </div>
-            <a href="<?= url('auth/logout.php') ?>" class="sidebar__logout"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
-          </div>
-        </aside>
+        <?php require __DIR__ . '/sidebar.php'; ?>
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
         <main class="dashboard__main">
-          <header class="dash-header">
-            <div class="dash-header__left">
-              <button type="button" class="dash-header__toggle" id="sidebarToggle" aria-label="Show or hide menu" aria-controls="sidebar" aria-expanded="false"><i class="fas fa-bars"></i></button>
-              <a href="<?= url('candidate/application_detail.php?id=' . (int) $application['id']) ?>" class="dash-header__back"><i class="fas fa-chevron-left"></i> Back</a>
-            </div>
-            <div class="dash-header__right">
-              <button class="dash-header__icon-btn" id="themeToggle" aria-label="Toggle dark mode"><i class="fas fa-moon"></i></button>
-              <div class="dash-header__user profile-menu" data-profile-menu>
-            <button type="button" class="dash-header__avatar-trigger" data-profile-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Open profile menu">
-              <img src="<?= url('candidate/avatar.php') ?>" alt="Profile" class="dash-header__avatar">
-              <span class="profile-menu__chevron" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
-            </button>
-            <div class="profile-menu__panel" data-profile-menu-panel aria-hidden="true">
-              <a href="<?= url('candidate/profile.php') ?>" class="profile-menu__item"><i class="fas fa-user"></i><span>Profile</span></a>
-              <a href="<?= url('candidate/settings.php') ?>" class="profile-menu__item"><i class="fas fa-cog"></i><span>Settings</span></a>
-              <div class="profile-menu__divider"></div>
-              <a href="<?= url('auth/logout.php') ?>" class="profile-menu__item profile-menu__item--logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
-            </div>
-          </div>
-            </div>
-          </header>
+          <?php require __DIR__ . '/navbar.php'; ?>
 
           <div class="dash-content">
             <?= $flashes ?>
