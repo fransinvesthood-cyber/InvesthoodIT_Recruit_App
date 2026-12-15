@@ -197,6 +197,7 @@ $flashes = render_flashes();
           <a href="<?= url('admin/interviews.php') ?>" class="sidebar__link"><i class="fas fa-comments"></i> <span>Interviews</span></a>
           <a href="<?= url('admin/selection.php') ?>" class="sidebar__link"><i class="fas fa-check-circle"></i> <span>Selection &amp; Offers</span></a>
           <a href="<?= url('admin/placements.php') ?>" class="sidebar__link active"><i class="fas fa-building"></i> <span>Placements</span></a>
+          <a href="<?= url('admin/talent_pool.php') ?>" class="sidebar__link"><i class="fas fa-users"></i> <span>Talent Pool</span></a>
         </div>
         <div class="sidebar__section-label">Programmes</div>
         <div class="sidebar__menu">

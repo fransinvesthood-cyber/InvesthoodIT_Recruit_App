@@ -224,6 +224,7 @@ $flashes = render_flashes();
 <ul class="sidebar__menu">
 <li><a href="<?= url('admin/placements.php') ?>" class="sidebar__link"><i class="fas fa-building"></i> Placements</a></li>
 <li><a href="<?= url('admin/create-placement.php') ?>" class="sidebar__link active"><i class="fas fa-plus"></i> New Placement</a></li>
+<li><a href="<?= url('admin/talent_pool.php') ?>" class="sidebar__link"><i class="fas fa-users"></i> Talent Pool</a></li>
 </ul>
 </nav>
 </aside>

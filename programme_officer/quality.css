@@ -1,0 +1,21 @@
+
+@import url('attendance.css');
+
+.po-qa-gaps { display: flex; flex-wrap: wrap; gap: 6px; }
+.po-qa-crit { display: inline-flex; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: .62rem; font-weight: 800; vertical-align: middle; }
+html[data-theme="dark"] .po-qa-crit { background: rgba(239, 68, 68, .2); color: #fca5a5; }
+.po-qa-tally { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--po-border, #e4e7ec); color: var(--po-muted, #667085); font-size: .8rem; }
+.po-qa-tally strong { color: var(--po-text, #101828); }
+.po-qa-checklist td { vertical-align: top; }
+.po-qa-checklist .po-qa-desc { display: block; margin-top: 3px; color: var(--po-muted, #667085); font-size: .72rem; line-height: 1.45; }
+.po-qa-cat { display: inline-block; margin-top: 4px; color: var(--po-subtle, #98a2b3); font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.po-qa-needs-action { margin: 0; padding: 12px 18px; border-top: 1px solid var(--po-border, #e4e7ec); font-size: .8rem; }
+.po-qa-needs-action a { color: var(--po-primary, #2563eb); font-weight: 700; }
+.po-qa-inline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.po-qa-inline select, .po-qa-inline input {
+    padding: 9px 12px; font: inherit; font-size: .8rem; box-sizing: border-box;
+    border: 1px solid var(--po-border, #d0d5dd); border-radius: 10px;
+    background: var(--po-soft, #f8fafc); color: var(--po-text, #101828);
+}
+.po-qa-inline input { flex: 1 1 240px; min-width: 200px; }
+.po-qa-note { color: var(--po-muted, #667085); font-size: .78rem; }

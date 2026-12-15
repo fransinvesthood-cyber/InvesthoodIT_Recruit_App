@@ -190,6 +190,12 @@ $titles = [
         => 'Programme Risks',
     'risk_view'
         => 'Risk Details',
+    'quality' 
+        => 'Quality Assurance',
+    'quality_standards' 
+        => 'Quality Standards',
+    'quality_actions' 
+        => 'Quality Actions',
 
 ];
 

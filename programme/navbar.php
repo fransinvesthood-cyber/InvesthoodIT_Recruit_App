@@ -27,6 +27,7 @@ $initials = pm_initials($firstName, $lastName, $fullName);
 
 $titles = [
     'dashboard' => 'Dashboard',
+    'profile' => 'My Profile',
     'programmes' => 'Programmes',
     'cohorts' => 'Cohorts',
     'cohort_view' => 'Cohort Details',
@@ -158,16 +159,16 @@ $unread = (int)$notificationData['unread'];
             </div>
         </div>
 
-        <div class="pm-navbar__user">
-            <div class="pm-navbar__avatar">
+        <a class="pm-navbar__user" href="<?= url('programme/profile.php') ?>" aria-label="Open Programme Manager profile" title="My Profile">
+            <span class="pm-navbar__avatar" aria-hidden="true">
                 <?= e($initials) ?>
-            </div>
+            </span>
 
-            <div class="pm-navbar__user-copy">
+            <span class="pm-navbar__user-copy">
                 <strong><?= e($fullName) ?></strong>
                 <span>Programme Manager</span>
-            </div>
-        </div>
+            </span>
+        </a>
     </div>
 </header>
 

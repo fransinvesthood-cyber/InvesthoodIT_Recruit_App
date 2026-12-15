@@ -154,6 +154,58 @@ $appealOpenTotal = $appealStats['assigned'] + $appealStats['unassigned']
                  + $appealStats['info']     + $appealStats['scheduled'];
 
 /* =========================================================================
+ * Assessment progress snapshot (Progress Tracker module)
+ * ====================================================================== */
+$progressStats = ['total' => 0, 'follow_up' => 0, 'ready' => 0, 'complete' => 0];
+if (as_has_table($conn, 'assessment_attempts')) {
+    $colExists = static function (string $n) use ($conn): bool {
+        if ($r = $conn->query("SELECT * FROM assessment_attempts LIMIT 0")) {
+            foreach ($r->fetch_fields() as $f) {
+                if (strtolower($f->name) === strtolower($n)) { $r->free(); return true; }
+            }
+            $r->free();
+        }
+        return false;
+    };
+    $hasFinal = $colExists('final_approved_at');
+    $hasRes   = $colExists('assessor_result');
+
+    $totalSql = "SELECT COUNT(*) c FROM assessment_attempts WHERE assessor_id = ?";
+    if ($s = $conn->prepare($totalSql)) {
+        $s->bind_param('i', $assessorId); $s->execute();
+        $progressStats['total'] = (int)($s->get_result()->fetch_assoc()['c'] ?? 0);
+        $s->close();
+    }
+    if ($hasFinal) {
+        if ($s = $conn->prepare("SELECT COUNT(*) c FROM assessment_attempts WHERE assessor_id = ? AND final_approved_at IS NOT NULL")) {
+            $s->bind_param('i', $assessorId); $s->execute();
+            $progressStats['complete'] = (int)($s->get_result()->fetch_assoc()['c'] ?? 0);
+            $s->close();
+        }
+    }
+    if ($hasRes) {
+        if ($s = $conn->prepare("SELECT COUNT(*) c FROM assessment_attempts WHERE assessor_id = ? AND assessor_result IS NOT NULL")) {
+            $s->bind_param('i', $assessorId); $s->execute();
+            $progressStats['ready'] = (int)($s->get_result()->fetch_assoc()['c'] ?? 0);
+            $s->close();
+        }
+    }
+    if (as_has_table($conn, 'assessment_evidence')) {
+        if ($s = $conn->prepare("
+            SELECT COUNT(DISTINCT aa.id) c
+              FROM assessment_attempts aa
+              JOIN assessment_evidence ae ON ae.attempt_id = aa.id
+             WHERE aa.assessor_id = ?
+               AND aa.status IN ('submitted','in_review')
+               AND ae.status IN ('needs_more','rejected')")) {
+            $s->bind_param('i', $assessorId); $s->execute();
+            $progressStats['follow_up'] = (int)($s->get_result()->fetch_assoc()['c'] ?? 0);
+            $s->close();
+        }
+    }
+}
+
+/* =========================================================================
  * NEW: Rubric & scoring snapshot (Rubric & Scoring Criteria module)
  * ====================================================================== */
 $rubricStats = ['active' => 0, 'draft' => 0, 'scored' => 0, 'competent' => 0, 'nyc' => 0];
@@ -219,6 +271,28 @@ if (as_has_table($conn, 'assessment_attempts')) {
     );
     if ($res && ($row = $res->fetch_assoc())) {
         $analyticsStats['overdue'] = (int)($row['c'] ?? 0);
+    }
+}
+
+/* =========================================================================
+ * NEW: Assessment integrity snapshot (Integrity & Irregularity Monitoring)
+ * ====================================================================== */
+$integrityStats = ['open'=>0,'escalated'=>0,'substantiated'=>0,'closed'=>0];
+if (as_has_table($conn, 'assessment_irregularities')) {
+    $iq = $conn->prepare(
+        "SELECT COALESCE(SUM(status IN ('reported','under_investigation','evidence_pending')),0) open_count,
+                COALESCE(SUM(status='escalated'),0)      escalated,
+                COALESCE(SUM(status='substantiated'),0)  substantiated,
+                COALESCE(SUM(status='closed'),0)         closed
+           FROM assessment_irregularities
+          WHERE assessor_id = ?"
+    );
+    if ($iq) {
+        $iq->bind_param('i', $assessorId);
+        $iq->execute();
+        $row = $iq->get_result()->fetch_assoc() ?: [];
+        foreach ($integrityStats as $k => $_) $integrityStats[$k] = (int)($row[$k] ?? 0);
+        $iq->close();
     }
 }
 
@@ -381,6 +455,40 @@ body.dark-mode .as-dashboard-modal__dialog,html[data-theme="dark"] .as-dashboard
 </section>
 
 <!-- ===================================================================
+     Assessment progress tracker card (Progress Tracker module)
+     =================================================================== -->
+<section class="as-card" style="margin-top:18px">
+  <div class="as-card__header">
+    <div>
+      <h3>Assessment progress</h3>
+      <p>Real-time visibility of candidates progressing through evidence, scoring and finalisation.</p>
+    </div>
+    <a class="as-link" href="<?=url('assessor/progress.php')?>">Open tracker <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="doc-dash">
+    <a href="<?=url('assessor/progress.php?stage=in_progress')?>">
+      <strong><?=number_format(max(0, $progressStats['total'] - $progressStats['ready'] - $progressStats['complete']))?></strong>
+      <span><i class="fas fa-bars-progress"></i> In progress</span>
+    </a>
+    <a href="<?=url('assessor/progress.php?stage=follow_up')?>">
+      <?php if ($progressStats['follow_up'] > 0): ?>
+        <span class="appeal-dash__flag" aria-hidden="true"></span>
+      <?php endif; ?>
+      <strong><?=number_format($progressStats['follow_up'])?></strong>
+      <span><i class="fas fa-user-clock"></i> Needing follow-up</span>
+    </a>
+    <a href="<?=url('assessor/progress.php?stage=ready')?>">
+      <strong><?=number_format($progressStats['ready'])?></strong>
+      <span><i class="fas fa-clipboard-check"></i> Ready to finalise</span>
+    </a>
+    <a href="<?=url('assessor/progress.php?stage=complete')?>">
+      <strong><?=number_format($progressStats['complete'])?></strong>
+      <span><i class="fas fa-circle-check"></i> Complete</span>
+    </a>
+  </div>
+</section>
+
+<!-- ===================================================================
      Rubric & scoring criteria card (Rubric module)
      =================================================================== -->
 <section class="as-card" style="margin-top:18px">
@@ -447,6 +555,49 @@ body.dark-mode .as-dashboard-modal__dialog,html[data-theme="dark"] .as-dashboard
         ? (function($h){ if($h<24) return number_format($h,1).'h'; return number_format($h/24,1).'d'; })($analyticsStats['avg_tat_h'])
         : '—'?></strong>
     · every metric is drill-down-able per assessor, programme and cohort.
+  </div>
+</section>
+
+<!-- ===================================================================
+     Assessment integrity & irregularities card
+     =================================================================== -->
+<section class="as-card" style="margin-top:18px">
+  <div class="as-card__header">
+    <div>
+      <h3>Integrity &amp; irregularities</h3>
+      <p>Suspected assessment misconduct you are investigating or have escalated for review.</p>
+    </div>
+    <a class="as-link" href="<?=url('assessor/integrity.php')?>">Open register <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <?php if ($integrityStats['open'] === 0 && $integrityStats['escalated'] === 0 && $integrityStats['substantiated'] === 0 && $integrityStats['closed'] === 0): ?>
+    <div class="appeal-note"><i class="fas fa-circle-check"></i> No irregularities recorded — your assessment environment is clean.</div>
+  <?php endif; ?>
+  <div class="appeal-dash">
+    <a href="<?=url('assessor/integrity.php?status=under_investigation')?>">
+      <strong><?=number_format($integrityStats['open'])?></strong>
+      <span><i class="fas fa-hourglass-half"></i> Open investigations</span>
+    </a>
+    <a href="<?=url('assessor/integrity.php?status=escalated')?>">
+      <?php if ($integrityStats['escalated'] > 0): ?><span class="appeal-dash__flag" aria-hidden="true"></span><?php endif; ?>
+      <strong><?=number_format($integrityStats['escalated'])?></strong>
+      <span><i class="fas fa-arrow-up-right-from-square"></i> Escalated</span>
+    </a>
+    <a href="<?=url('assessor/integrity.php?status=substantiated')?>">
+      <strong><?=number_format($integrityStats['substantiated'])?></strong>
+      <span><i class="fas fa-circle-exclamation"></i> Substantiated</span>
+    </a>
+    <a href="<?=url('assessor/integrity.php?status=closed')?>">
+      <strong><?=number_format($integrityStats['closed'])?></strong>
+      <span><i class="fas fa-lock"></i> Closed</span>
+    </a>
+  </div>
+  <div class="appeal-note">
+    <i class="fas fa-fingerprint"></i> Every irregularity report, evidence file and status change is retained in the audit trail.
+    <?php if ($integrityStats['closed'] > 0): ?>
+      · <a href="<?=url('assessor/integrity.php?status=closed')?>" style="color:inherit;text-decoration:underline">
+        <?=number_format($integrityStats['closed'])?> resolved
+      </a>
+    <?php endif; ?>
   </div>
 </section>
 

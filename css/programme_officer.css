@@ -501,6 +501,8 @@ html body.po-body .po-dropdown__head span {
     .po-activity-form__field label{display:block;margin-bottom:6px;color:var(--po-text-2);font-size:9px;font-weight:700}
     .po-activity-form__field label span{color:var(--po-muted);font-weight:500}
     .po-activity-form__field input,.po-activity-form__field select,.po-activity-form__field textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid var(--po-border);border-radius:9px;outline:0;background:var(--po-soft);color:var(--po-text);font:inherit;font-size:9px}
+    .po-activity-form__field .po-checkbox{display:flex;align-items:center;gap:8px;min-height:39px;margin:0;cursor:pointer}
+    .po-activity-form__field .po-checkbox input[type="checkbox"]{width:18px;height:18px;min-height:18px;flex:0 0 18px;margin:0;padding:0;border-radius:4px;background:var(--po-soft);accent-color:var(--po-primary)}
     .po-activity-form__field textarea{resize:vertical;line-height:1.5}
     .po-activity-form__field input:focus,.po-activity-form__field select:focus,.po-activity-form__field textarea:focus{border-color:var(--po-primary);box-shadow:0 0 0 3px var(--po-primary-soft)}
     .po-activity-form__actions{display:flex;gap:8px;flex-wrap:wrap}

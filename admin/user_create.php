@@ -46,6 +46,7 @@ $flashes = render_flashes();
         <div class="sidebar__section-label">Management</div>
         <ul class="sidebar__menu">
           <li><a href="<?= url('admin/dashboard.php#admin-users') ?>" class="sidebar__link active"><i class="fas fa-users"></i> User Management</a></li>
+          <li><a href="<?= url('admin/talent_pool.php') ?>" class="sidebar__link"><i class="fas fa-users"></i> Talent Pool</a></li>
         </ul>
       </nav>
       <div class="sidebar__footer">
